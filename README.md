@@ -51,3 +51,14 @@ python -m pytest
 Veritabanı bağlantısı, müşteri, tedarikçi, sipariş ve raporlama modülleri, en son da doğal dille sorgulama.
 
 Çalışırken uyduğumuz kurallar (branch isimleri, commit mesajları) için [CONTRIBUTING.md](CONTRIBUTING.md) dosyasına bakabilirsin.
+
+## Arayüz
+
+Uygulamanın basit HTML arayüzüne şu adresten ulaşabilirsiniz:
+
+http://127.0.0.1:8000/arayuz/
+
+Arayüz FastAPI ve Jinja2 kullanılarak hazırlanmıştır. Ana sayfada uygulama modüllerine ait menüler bulunur. Henüz tamamlanmayan modüller için “Hazırlanıyor” mesajı gösterilir.
+
+Görmek için repoyu klonla > gerekli paketleri kur ve uygulamayı başlat >
+python -m uvicorn app.main:app --reload > tarayıcınızda http://127.0.0.1:8000/arayuz/ adresi açın.
