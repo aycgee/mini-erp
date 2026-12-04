@@ -7,6 +7,7 @@ class MusteriOlustur(BaseModel):
     ad: str = Field(min_length=1)
     telefon: str = Field(min_length=1)
     eposta: str = Field(min_length=3)
+    adres: str = ""
 
 
 class Musteri(MusteriOlustur):
