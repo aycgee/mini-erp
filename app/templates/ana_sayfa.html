@@ -7,13 +7,13 @@
 
     <style>
         :root {
-            --ana-renk: #2563eb;
-            --koyu-renk: #172033;
-            --arka-plan: #f4f7fb;
-            --kart: #ffffff;
+            --koyu: #172033;
+            --mavi: #2563eb;
+            --arka: #f4f7fb;
             --metin: #1e293b;
-            --ikincil-metin: #64748b;
+            --ikincil: #64748b;
             --kenarlik: #e2e8f0;
+            --kart: #ffffff;
         }
 
         * {
@@ -22,22 +22,22 @@
 
         body {
             margin: 0;
-            font-family: Arial, sans-serif;
-            background: var(--arka-plan);
+            background: var(--arka);
             color: var(--metin);
+            font-family: Arial, sans-serif;
         }
 
         .ust-bar {
-            height: 68px;
+            min-height: 68px;
             padding: 0 7%;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            background: var(--koyu-renk);
-            color: white;
+            background: var(--koyu);
         }
 
         .logo {
+            color: white;
             font-size: 21px;
             font-weight: bold;
         }
@@ -53,8 +53,8 @@
 
         .ust-menu a {
             color: #cbd5e1;
-            text-decoration: none;
             font-size: 14px;
+            text-decoration: none;
         }
 
         .ust-menu a:hover {
@@ -64,8 +64,8 @@
         .icerik {
             width: 86%;
             max-width: 1200px;
-            margin: 0 auto;
-            padding: 38px 0;
+            margin: auto;
+            padding: 40px 0;
         }
 
         .karsilama {
@@ -73,17 +73,17 @@
             align-items: center;
             justify-content: space-between;
             gap: 25px;
-            margin-bottom: 30px;
+            margin-bottom: 38px;
         }
 
-        .karsilama h1 {
+        h1 {
             margin: 0 0 10px;
             font-size: 32px;
         }
 
         .karsilama p {
             margin: 0;
-            color: var(--ikincil-metin);
+            color: var(--ikincil);
         }
 
         .durum {
@@ -97,13 +97,13 @@
         }
 
         .baslik {
-            margin: 0 0 16px;
-            font-size: 20px;
+            margin: 0 0 18px;
+            font-size: 21px;
         }
 
         .modul-listesi {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            grid-template-columns: repeat(3, 1fr);
             gap: 18px;
             padding: 0;
             margin: 0;
@@ -111,37 +111,39 @@
         }
 
         .modul {
-            min-height: 145px;
-            padding: 22px;
+            min-height: 190px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
             background: var(--kart);
             border: 1px solid var(--kenarlik);
             border-radius: 12px;
-            box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
+            box-shadow: 0 3px 10px #0f172a0d;
+            transition: transform .2s, border-color .2s, box-shadow .2s;
         }
 
         .modul:hover {
             border-color: #93c5fd;
-            transform: translateY(-2px);
-            transition: 0.2s;
+            box-shadow: 0 8px 18px #0f172a14;
+            transform: translateY(-3px);
         }
 
         .modul-ikon {
-            display: inline-flex;
-            width: 38px;
-            height: 38px;
-            align-items: center;
-            justify-content: center;
-            margin-bottom: 15px;
-            border-radius: 8px;
+            width: 42px;
+            height: 42px;
+            display: grid;
+            place-items: center;
+            margin-bottom: 17px;
+            border-radius: 9px;
             background: #dbeafe;
             color: #1d4ed8;
-            font-size: 19px;
+            font-size: 20px;
         }
 
         .modul a,
         .modul-baslik {
-            display: block;
-            margin-bottom: 8px;
+            margin-bottom: 9px;
             color: var(--metin);
             font-size: 17px;
             font-weight: bold;
@@ -149,27 +151,26 @@
         }
 
         .modul a:hover {
-            color: var(--ana-renk);
+            color: var(--mavi);
         }
 
         .modul-aciklama {
             margin: 0;
-            color: var(--ikincil-metin);
+            color: var(--ikincil);
             font-size: 14px;
             line-height: 1.5;
         }
 
         .pasif {
-            opacity: 0.72;
+            opacity: .78;
         }
 
         .etiket {
-            display: inline-block;
-            margin-top: 13px;
-            padding: 4px 8px;
+            margin-top: auto;
+            padding: 5px 9px;
             border-radius: 5px;
             background: #f1f5f9;
-            color: #64748b;
+            color: var(--ikincil);
             font-size: 12px;
         }
 
@@ -179,11 +180,17 @@
             margin: 15px auto 30px;
             padding-top: 20px;
             border-top: 1px solid var(--kenarlik);
-            color: var(--ikincil-metin);
+            color: var(--ikincil);
             font-size: 13px;
         }
 
-        @media (max-width: 650px) {
+        @media (max-width: 850px) {
+            .modul-listesi {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 600px) {
             .ust-bar,
             .karsilama {
                 align-items: flex-start;
@@ -191,18 +198,21 @@
             }
 
             .ust-bar {
-                height: auto;
-                gap: 15px;
+                gap: 16px;
                 padding: 20px 7%;
             }
 
             .ust-menu {
                 flex-wrap: wrap;
-                gap: 12px;
+                gap: 14px;
             }
 
-            .karsilama h1 {
-                font-size: 26px;
+            .modul-listesi {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 27px;
             }
         }
     </style>
@@ -241,20 +251,35 @@
             <li class="modul pasif">
                 <div class="modul-ikon">♙</div>
                 <span class="modul-baslik">Müşteriler</span>
-                <p class="modul-aciklama">
-                    Müşteri kayıtlarını yönetin.
-                </p>
+                <p class="modul-aciklama">Müşteri kayıtlarını yönetin.</p>
                 <span class="etiket">Hazırlanıyor</span>
             </li>
 
             <li class="modul pasif">
                 <div class="modul-ikon">▤</div>
                 <span class="modul-baslik">Tedarikçiler</span>
-                <p class="modul-aciklama">
-                    Tedarikçi bilgilerini takip edin.
-                </p>
+                <p class="modul-aciklama">Tedarikçi bilgilerini takip edin.</p>
                 <span class="etiket">Hazırlanıyor</span>
             </li>
 
             <li class="modul pasif">
-                <div class="modul-ikon
+                <div class="modul-ikon">□</div>
+                <span class="modul-baslik">Siparişler</span>
+                <p class="modul-aciklama">Sipariş süreçlerini takip edin.</p>
+                <span class="etiket">Hazırlanıyor</span>
+            </li>
+
+            <li class="modul pasif">
+                <div class="modul-ikon">▥</div>
+                <span class="modul-baslik">Özet</span>
+                <p class="modul-aciklama">İşletme verilerini özet olarak görüntüleyin.</p>
+                <span class="etiket">Hazırlanıyor</span>
+            </li>
+        </ul>
+    </main>
+
+    <footer>
+        MiniERP · Basit işletme yönetim uygulaması
+    </footer>
+</body>
+</html>
