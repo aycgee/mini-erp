@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ baslik }} | Yönetim Paneli</title>
+
+    <style>
+        :root {
+            --koyu: #172033;
+            --mavi: #2563eb;
+            --arka: #f4f7fb;
+            --metin: #1e293b;
+            --ikincil: #64748b;
+            --kenarlik: #e2e8f0;
+            --kart: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--arka);
+            color: var(--metin);
+            font-family: Arial, sans-serif;
+        }
+
+        .ust-bar {
+            min-height: 68px;
+            padding: 0 7%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--koyu);
+        }
+
+        .logo {
+            color: white;
+            font-size: 21px;
+            font-weight: bold;
+        }
+
+        .logo span {
+            color: #60a5fa;
+        }
+
+        .ust-menu {
+            display: flex;
+            gap: 24px;
+        }
+
+        .ust-menu a {
+            color: #cbd5e1;
+            font-size: 14px;
+            text-decoration: none;
+        }
+
+        .ust-menu a:hover {
+            color: white;
+        }
+
+        .icerik {
+            width: 86%;
+            max-width: 1200px;
+            margin: auto;
+            padding: 40px 0;
+        }
+
+        .karsilama {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 25px;
+            margin-bottom: 38px;
+        }
+
+        h1 {
+            margin: 0 0 10px;
+            font-size: 32px;
+        }
+
+        .karsilama p {
+            margin: 0;
+            color: var(--ikincil);
+        }
+
+        .durum {
+            padding: 13px 18px;
+            border: 1px solid #bbf7d0;
+            border-radius: 8px;
+            background: #f0fdf4;
+            color: #15803d;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        .baslik {
+            margin: 0 0 18px;
+            font-size: 21px;
+        }
+
+        .modul-listesi {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            padding: 0;
+            margin: 0;
+            list-style: none;
+        }
+
+        .modul {
+            min-height: 190px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            background: var(--kart);
+            border: 1px solid var(--kenarlik);
+            border-radius: 12px;
+            box-shadow: 0 3px 10px #0f172a0d;
+            transition: transform .2s, border-color .2s, box-shadow .2s;
+        }
+
+        .modul:hover {
+            border-color: #93c5fd;
+            box-shadow: 0 8px 18px #0f172a14;
+            transform: translateY(-3px);
+        }
+
+        .modul-ikon {
+            width: 42px;
+            height: 42px;
+            display: grid;
+            place-items: center;
+            margin-bottom: 17px;
+            border-radius: 9px;
+            background: #dbeafe;
+            color: #1d4ed8;
+            font-size: 20px;
+        }
+
+        .modul a,
+        .modul-baslik {
+            margin-bottom: 9px;
+            color: var(--metin);
+            font-size: 17px;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .modul a:hover {
+            color: var(--mavi);
+        }
+
+        .modul-aciklama {
+            margin: 0;
+            color: var(--ikincil);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .pasif {
+            opacity: .78;
+        }
+
+        .etiket {
+            margin-top: auto;
+            padding: 5px 9px;
+            border-radius: 5px;
+            background: #f1f5f9;
+            color: var(--ikincil);
+            font-size: 12px;
+        }
+
+        footer {
+            width: 86%;
+            max-width: 1200px;
+            margin: 15px auto 30px;
+            padding-top: 20px;
+            border-top: 1px solid var(--kenarlik);
+            color: var(--ikincil);
+            font-size: 13px;
+        }
+
+        @media (max-width: 850px) {
+            .modul-listesi {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .ust-bar,
+            .karsilama {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .ust-bar {
+                gap: 16px;
+                padding: 20px 7%;
+            }
+
+            .ust-menu {
+                flex-wrap: wrap;
+                gap: 14px;
+            }
+
+            .modul-listesi {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 27px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="ust-bar">
+        <div class="logo">Mini<span>ERP</span></div>
+
+        <nav class="ust-menu">
+            <a href="/arayuz/">Ana Sayfa</a>
+            <a href="/urunler/">Stok / Ürünler</a>
+        </nav>
+    </header>
+
+    <main class="icerik">
+        <section class="karsilama">
+            <div>
+                <h1>Yönetim Paneli</h1>
+                <p>İşletmenizin temel işlemlerini tek yerden yönetin.</p>
+            </div>
+
+            <div class="durum">● Sistem çalışıyor</div>
+        </section>
+
+        <h2 class="baslik">Modüller</h2>
+
+        <ul class="modul-listesi">
+            <li class="modul">
+                <div class="modul-ikon">▣</div>
+                <a href="/urunler/">Stok / Ürünler</a>
+                <p class="modul-aciklama">
+                    Ürünleri, fiyatları ve stok adetlerini yönetin.
+                </p>
+            </li>
+
+            <li class="modul pasif">
+                <div class="modul-ikon">♙</div>
+                <span class="modul-baslik">Müşteriler</span>
+                <p class="modul-aciklama">Müşteri kayıtlarını yönetin.</p>
+                <span class="etiket">Hazırlanıyor</span>
+            </li>
+
+            <li class="modul pasif">
+                <div class="modul-ikon">▤</div>
+                <span class="modul-baslik">Tedarikçiler</span>
+                <p class="modul-aciklama">Tedarikçi bilgilerini takip edin.</p>
+                <span class="etiket">Hazırlanıyor</span>
+            </li>
+
+            <li class="modul pasif">
+                <div class="modul-ikon">□</div>
+                <span class="modul-baslik">Siparişler</span>
+                <p class="modul-aciklama">Sipariş süreçlerini takip edin.</p>
+                <span class="etiket">Hazırlanıyor</span>
+            </li>
+
+            <li class="modul pasif">
+                <div class="modul-ikon">▥</div>
+                <span class="modul-baslik">Özet</span>
+                <p class="modul-aciklama">İşletme verilerini özet olarak görüntüleyin.</p>
+                <span class="etiket">Hazırlanıyor</span>
+            </li>
+        </ul>
+    </main>
+
+    <footer>
+        MiniERP · Basit işletme yönetim uygulaması
+    </footer>
+</body>
+</html>
