@@ -39,6 +39,22 @@ def eposta_ile_getir(eposta: str) -> Musteri | None:
     return None
 
 
+def kayit_guncelle(musteri_id: int, yeni: MusteriOlustur) -> Musteri:
+    # Id değişmez, sadece diğer alanlar güncellenir
+    guncel = Musteri(id=musteri_id, **yeni.model_dump())
+    for sira, musteri in enumerate(musteriler):
+        if musteri.id == musteri_id:
+            musteriler[sira] = guncel
+    return guncel
+
+
+def kayit_sil(musteri_id: int) -> None:
+    for sira, musteri in enumerate(musteriler):
+        if musteri.id == musteri_id:
+            del musteriler[sira]
+            return
+
+
 def sifirla():
     """Testlerde listeyi ve id sayacını başa almak için."""
     global sonraki_id
@@ -67,3 +83,20 @@ def musteri_getir(musteri_id: int):
     if musteri is None:
         raise HTTPException(status_code=404, detail="Müşteri bulunamadı")
     return musteri
+
+
+@router.put("/{musteri_id}", response_model=Musteri)
+def musteri_guncelle(musteri_id: int, yeni: MusteriOlustur):
+    if id_ile_getir(musteri_id) is None:
+        raise HTTPException(status_code=404, detail="Müşteri bulunamadı")
+    ayni_eposta = eposta_ile_getir(yeni.eposta)
+    if ayni_eposta is not None and ayni_eposta.id != musteri_id:
+        raise HTTPException(status_code=409, detail="Bu e-posta başka bir müşteride kayıtlı")
+    return kayit_guncelle(musteri_id, yeni)
+
+
+@router.delete("/{musteri_id}", status_code=204)
+def musteri_sil(musteri_id: int):
+    if id_ile_getir(musteri_id) is None:
+        raise HTTPException(status_code=404, detail="Müşteri bulunamadı")
+    kayit_sil(musteri_id)
