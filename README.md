@@ -13,6 +13,16 @@ Küçük işletmelerin stok, sipariş ve müşteri kayıtlarını tutabileceği 
 
 Ürünler şimdilik bellekte duruyor, yani uygulamayı kapatınca silinir. Veritabanını sonraki adımda ekleyeceğiz.
 
+## Müşteri işlemleri
+
+- `POST /musteriler/` ile yeni müşteri eklenir (ad, telefon, e-posta, adres). Adres boş bırakılabilir. Aynı e-posta ikinci kez eklenirse `409` döner.
+- `GET /musteriler/` ile tüm müşteriler listelenir
+- `GET /musteriler/{id}` ile tek müşteri getirilir. Olmayan id için `404` döner.
+- `PUT /musteriler/{id}` ile müşteri bilgileri güncellenir (id değişmez)
+- `DELETE /musteriler/{id}` ile müşteri silinir. Silinen id bir daha kullanılmaz, çünkü sipariş modülü müşteri id'sini kullanacak.
+
+Müşteriler de şimdilik bellekte duruyor. Veritabanına geçilirken sadece `app/routers/musteri.py` içindeki veri erişim fonksiyonları (`kayit_ekle`, `kayitlari_listele`, `id_ile_getir` gibi) değişecek.
+
 ## Nasıl çalıştırırım
 
 Önce projeyi bilgisayarına indir:
