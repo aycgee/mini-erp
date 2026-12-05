@@ -15,7 +15,7 @@ Küçük işletmelerin stok, sipariş ve müşteri kayıtlarını tutabileceği 
 
 ## Müşteri işlemleri
 
-- `POST /musteriler/` ile yeni müşteri eklenir (ad, telefon, e-posta, adres). Adres boş bırakılabilir. Aynı e-posta ikinci kez eklenirse `409` döner.
+- `POST /musteriler/` ile yeni müşteri eklenir (ad, telefon, e-posta, adres). Adres boş bırakılabilir. Aynı e-posta ikinci kez eklenirse `409` döner.Telefon sadece rakamlardan oluşmalı ve 10-11 haneli olmalı, e-posta geçerli bir adres olmalı, aksi halde `422` döner.
 - `GET /musteriler/` ile tüm müşteriler listelenir
 - `GET /musteriler/{id}` ile tek müşteri getirilir. Olmayan id için `404` döner.
 - `PUT /musteriler/{id}` ile müşteri bilgileri güncellenir (id değişmez)
