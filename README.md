@@ -23,6 +23,16 @@ Küçük işletmelerin stok, sipariş ve müşteri kayıtlarını tutabileceği 
 
 Müşteriler de şimdilik bellekte duruyor. Veritabanına geçilirken sadece `app/routers/musteri.py` içindeki veri erişim fonksiyonları (`kayit_ekle`, `kayitlari_listele`, `id_ile_getir` gibi) değişecek.
 
+## Sipariş işlemleri
+
+- `POST /siparisler/` ile yeni sipariş oluşturulur (`musteri_id`, `urun_id`, `adet`). Durum varsayılan olarak `"beklemede"` atanır.
+- `GET /siparisler/` ile tüm siparişler listelenir.
+- `GET /siparisler/{id}` ile tek sipariş getirilir. Olmayan id için `404` döner.
+- `PUT /siparisler/{id}` ile sipariş durumu güncellenir (`"beklemede"`, `"onaylandı"`, `"iptal"`).
+- `DELETE /siparisler/{id}` ile sipariş iptal edilir (durumu `"iptal"` yapılır).
+
+Siparişler de şimdilik bellekte duruyor. Veritabanına geçilirken sadece `app/routers/siparis.py` içindeki veri erişim fonksiyonları (`siparis_kaydet`, `siparisleri_getir`, `siparis_id_ile_getir`, `siparis_durumunu_degistir`) değişecek.
+
 ## Nasıl çalıştırırım
 
 Önce projeyi bilgisayarına indir:
@@ -58,7 +68,7 @@ python -m pytest
 
 ## Sırada ne var
 
-Veritabanı bağlantısı, müşteri, tedarikçi, sipariş ve raporlama modülleri, en son da doğal dille sorgulama.
+Veritabanı bağlantısı, tedarikçi ve raporlama modülleri, en son da doğal dille sorgulama.
 
 Çalışırken uyduğumuz kurallar (branch isimleri, commit mesajları) için [CONTRIBUTING.md](CONTRIBUTING.md) dosyasına bakabilirsin.
 
