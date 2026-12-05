@@ -28,3 +28,39 @@ def test_urunleri_listele():
 def test_gecersiz_fiyat_reddedilir():
     cevap = client.post("/urunler/", json={"ad": "Kalem", "fiyat": 0, "stok_adedi": 10})
     assert cevap.status_code == 422
+
+
+def test_tek_urun_getir():
+    client.post("/urunler/", json={"ad": "Kalem", "fiyat": 5, "stok_adedi": 10})
+    cevap = client.get("/urunler/1")
+    assert cevap.status_code == 200
+    assert cevap.json()["ad"] == "Kalem"
+
+
+def test_olmayan_urun_404_doner():
+    cevap = client.get("/urunler/999")
+    assert cevap.status_code == 404
+
+
+def test_urun_guncelle():
+    client.post("/urunler/", json={"ad": "Kalem", "fiyat": 5, "stok_adedi": 10})
+    cevap = client.put("/urunler/1", json={"ad": "Tükenmez Kalem", "fiyat": 8, "stok_adedi": 20})
+    assert cevap.status_code == 200
+    assert cevap.json()["id"] == 1
+    assert cevap.json()["ad"] == "Tükenmez Kalem"
+    assert client.get("/urunler/1").json()["stok_adedi"] == 20
+
+
+def test_urun_sil():
+    client.post("/urunler/", json={"ad": "Kalem", "fiyat": 5, "stok_adedi": 10})
+    cevap = client.delete("/urunler/1")
+    assert cevap.status_code == 204
+    assert client.get("/urunler/1").status_code == 404
+
+
+def test_silince_id_cakismaz():
+    client.post("/urunler/", json={"ad": "A", "fiyat": 1, "stok_adedi": 1})
+    client.post("/urunler/", json={"ad": "B", "fiyat": 1, "stok_adedi": 1})
+    client.delete("/urunler/1")
+    yeni = client.post("/urunler/", json={"ad": "C", "fiyat": 1, "stok_adedi": 1})
+    assert yeni.json()["id"] == 3
