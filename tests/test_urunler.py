@@ -1,3 +1,6 @@
+from fastapi import HTTPException
+from app.routers.urunler import stok_dus
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -67,3 +70,19 @@ def test_silince_id_cakismaz():
     client.delete("/urunler/1")
     yeni = client.post("/urunler/", json={"ad": "C", "fiyat": 1, "stok_adedi": 1})
     assert yeni.json()["id"] == 3
+
+
+
+def test_stok_dus():
+    client.post("/urunler/", json={"ad": "Kalem", "fiyat": 5, "stok_adedi": 10})
+    with database.baglanti() as conn:
+        stok_dus(conn, 1, 3)
+    assert client.get("/urunler/1").json()["stok_adedi"] == 7
+
+
+def test_yetersiz_stok_reddedilir():
+    client.post("/urunler/", json={"ad": "Kalem", "fiyat": 5, "stok_adedi": 10})
+    with pytest.raises(HTTPException):
+        with database.baglanti() as conn:
+            stok_dus(conn, 1, 11)
+    assert client.get("/urunler/1").json()["stok_adedi"] == 10

@@ -50,3 +50,17 @@ def urun_sil(urun_id: int):
         sonuc = conn.execute("DELETE FROM urunler WHERE id = ?", (urun_id,))
     if sonuc.rowcount == 0:
         raise HTTPException(status_code=404, detail="Ürün bulunamadı")
+
+def stok_dus(conn, urun_id: int, adet: int):
+    # Sipariş modülü kullanacak: stok yeterliyse düşer, değilse hata verir
+    if adet <= 0:
+        raise HTTPException(status_code=400, detail="Adet sıfırdan büyük olmalı")
+    sonuc = conn.execute(
+        "UPDATE urunler SET stok_adedi = stok_adedi - ? WHERE id = ? AND stok_adedi >= ?",
+        (adet, urun_id, adet),
+    )
+    if sonuc.rowcount == 0:
+        satir = conn.execute("SELECT id FROM urunler WHERE id = ?", (urun_id,)).fetchone()
+        if satir is None:
+            raise HTTPException(status_code=404, detail="Ürün bulunamadı")
+        raise HTTPException(status_code=400, detail="Yetersiz stok")        
