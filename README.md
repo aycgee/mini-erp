@@ -4,12 +4,13 @@ Küçük işletmelerin stok, sipariş ve müşteri kayıtlarını tutabileceği 
 
 İleride doğal dille soru sorup stok bilgisi alabilmeyi de eklemeyi düşünüyoruz (örneğin "kaç kalem kaldı?" gibi).
 
-## Şu an neler çalışıyor
-
-Şimdilik sadece ürün işlemleri var:
+## Ürün işlemleri
 
 - `POST /urunler/` ile yeni ürün eklenir (ad, fiyat, stok adedi)
 - `GET /urunler/` ile eklenen ürünler listelenir
+- `GET /urunler/{id}` ile tek ürün getirilir. Olmayan id için `404` döner.
+- `PUT /urunler/{id}` ile ürün bilgileri güncellenir (id değişmez)
+- `DELETE /urunler/{id}` ile ürün silinir
 
 Ürünler şimdilik bellekte duruyor, yani uygulamayı kapatınca silinir. Veritabanını sonraki adımda ekleyeceğiz.
 
@@ -55,6 +56,19 @@ Sanal ortam açıkken proje klasöründe şunu yaz:
 ```
 python -m pytest
 ```
+
+## Otomatik testler
+
+Her pull request'te ve main'e kod girdiğinde GitHub Actions testleri kendiliğinden çalıştırır. Testler geçmezse PR'da kırmızı çarpı görünür. Ayar dosyası `.github/workflows/test.yml`.
+
+## Yapay zeka kullanımı
+
+Projede kod yazarken ve kontrol ederken yapay zeka araçlarından yararlanıldı:
+
+- **Claude:** kod önerileri, hata ayıklama, test yazımı ve PR'lardaki değişikliklerin gözden geçirilmesi
+- **GitHub Copilot:** FastAPI iskeleti, kod düzenleme ve düzeltmeler
+
+Yapay zekanın önerdiği kodlar çalıştırılıp testlerle doğrulandı, anlaşılmayan yerler sorularak öğrenildi.
 
 ## Sırada ne var
 
