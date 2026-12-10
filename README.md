@@ -12,7 +12,7 @@ Amacımız küçük bir işletmenin temel kayıtlarını sade bir uygulamada top
 
 | Kişi | Sorumluluk | Durum |
 |---|---|---|
-| Aycan Genç | Stok modülü, veritabanı, CI | Hazırlanıyor   |
+| Aycan Genç | Proje altyapısı (iskelet, veritabanı, CI) ve stok modülü | Tamamlandı |
 | Beyza Özen | Müşteri modülü | Hazırlanıyor |
 | Sude Akgün | Sipariş modülü | Hazırlanıyor |
 | Selin Damla Akarca | Arayüz ve raporlama | Hazırlanıyor |
