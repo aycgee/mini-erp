@@ -1,7 +1,7 @@
 from fastapi import APIRouter, HTTPException
 
 from app.database import baglanti
-from app.models.urun import Urun, UrunOlustur
+from app.models.urun import StokHareketi, Urun, UrunOlustur
 
 router = APIRouter(prefix="/urunler", tags=["Ürünler"])
 
@@ -22,6 +22,26 @@ def urunleri_listele():
         satirlar = conn.execute("SELECT * FROM urunler").fetchall()
     return [dict(satir) for satir in satirlar]
 
+@router.get("/dusuk-stok", response_model=list[Urun])
+def dusuk_stok_listele(esik: int = 5):
+    with baglanti() as conn:
+        satirlar = conn.execute("SELECT * FROM urunler WHERE stok_adedi <= ?", (esik,)).fetchall()
+    return [dict(satir) for satir in satirlar]
+
+
+@router.post("/{urun_id}/stok", response_model=Urun)
+def stok_hareketi(urun_id: int, hareket: StokHareketi):
+    if hareket.miktar == 0:
+        raise HTTPException(status_code=400, detail="Miktar sıfır olamaz")
+    with baglanti() as conn:
+        if hareket.miktar < 0:
+            stok_dus(conn, urun_id, -hareket.miktar)
+        else:
+            conn.execute(
+                "UPDATE urunler SET stok_adedi = stok_adedi + ? WHERE id = ?",
+                (hareket.miktar, urun_id),
+            )
+    return urun_getir(urun_id)
 
 @router.get("/{urun_id}", response_model=Urun)
 def urun_getir(urun_id: int):
