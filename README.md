@@ -12,10 +12,10 @@ Amacımız küçük bir işletmenin temel kayıtlarını sade bir uygulamada top
 
 | Kişi | Sorumluluk | Durum |
 |---|---|---|
-| Aycan Genç | Stok modülü, veritabanı, CI | Tamamlandı |
-| Beyza Özen | Müşteri modülü | Çalışıyor |
+| Aycan Genç | Stok modülü, veritabanı, CI | Hazırlanıyor   |
+| Beyza Özen | Müşteri modülü | Hazırlanıyor |
 | Sude Akgün | Sipariş modülü | Hazırlanıyor |
-| Selin Damla Akarca | Arayüz ve raporlama | Ana sayfa hazır |
+| Selin Damla Akarca | Arayüz ve raporlama | Hazırlanıyor |
 | Neslihan Şahan | Tedarikçi modülü | Hazırlanıyor |
 
 SonarQube kalite testi ve chatbot entegrasyonu ekip içinde ayrıca paylaştırılacak.
