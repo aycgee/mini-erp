@@ -86,3 +86,26 @@ def test_yetersiz_stok_reddedilir():
         with database.baglanti() as conn:
             stok_dus(conn, 1, 11)
     assert client.get("/urunler/1").json()["stok_adedi"] == 10
+
+
+
+def test_stok_girisi_ve_cikisi():
+    client.post("/urunler/", json={"ad": "Kalem", "fiyat": 5, "stok_adedi": 10})
+    assert client.post("/urunler/1/stok", json={"miktar": 5}).json()["stok_adedi"] == 15
+    assert client.post("/urunler/1/stok", json={"miktar": -3}).json()["stok_adedi"] == 12
+
+
+def test_olmayan_urune_stok_girilemez():
+    assert client.post("/urunler/999/stok", json={"miktar": 5}).status_code == 404
+
+
+def test_dusuk_stok_listesi():
+    client.post("/urunler/", json={"ad": "A", "fiyat": 1, "stok_adedi": 2})
+    client.post("/urunler/", json={"ad": "B", "fiyat": 1, "stok_adedi": 50})
+    cevap = client.get("/urunler/dusuk-stok")
+    assert [u["ad"] for u in cevap.json()] == ["A"]
+
+
+def test_bos_urun_adi_reddedilir():
+    cevap = client.post("/urunler/", json={"ad": "   ", "fiyat": 5})
+    assert cevap.status_code == 422

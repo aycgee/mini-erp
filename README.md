@@ -1,88 +1,122 @@
 # mini-erp
 
-Küçük işletmelerin stok, sipariş ve müşteri kayıtlarını tutabileceği basit bir ERP uygulaması. Python ve FastAPI ile yazıyoruz. Proje üniversitedeki dönem projemiz olarak grupça geliştiriliyor, henüz bitmedi.
+![Testler](https://github.com/aycgee/mini-erp/actions/workflows/test.yml/badge.svg)
 
-İleride doğal dille soru sorup stok bilgisi alabilmeyi de eklemeyi düşünüyoruz (örneğin "kaç kalem kaldı?" gibi).
+Küçük işletmelerin stok, sipariş ve müşteri kayıtlarını tek yerden tutabileceği basit bir ERP uygulaması. Python, FastAPI ve SQLite kullanıyoruz. Üniversitedeki dönem projemiz olarak grupça geliştiriyoruz.
 
-## Ürün işlemleri
+## Amaç ve vizyon
 
-- `POST /urunler/` ile yeni ürün eklenir (ad, fiyat, stok adedi)
-- `GET /urunler/` ile eklenen ürünler listelenir
-- `GET /urunler/{id}` ile tek ürün getirilir. Olmayan id için `404` döner.
-- `PUT /urunler/{id}` ile ürün bilgileri güncellenir (id değişmez)
-- `DELETE /urunler/{id}` ile ürün silinir
+Amacımız küçük bir işletmenin temel kayıtlarını sade bir uygulamada toplamak. İleride bir chatbot ile "kaç kalem kaldı?" gibi doğal dille soru sorup stok bilgisi alınabilmesini istiyoruz.
 
-Ürünler şimdilik bellekte duruyor, yani uygulamayı kapatınca silinir. Veritabanını sonraki adımda ekleyeceğiz.
+## Ekip ve görev dağılımı
 
-## Müşteri işlemleri
+| Kişi | Sorumluluk | Durum |
+|---|---|---|
+| Aycan Genç | Stok modülü, veritabanı, CI | Tamamlandı |
+| Beyza Özen | Müşteri modülü | Çalışıyor |
+| Sude Akgün | Sipariş modülü | Hazırlanıyor |
+| Selin Damla Akarca | Arayüz ve raporlama | Ana sayfa hazır |
+| Neslihan Şahan | Tedarikçi modülü | Hazırlanıyor |
 
-- `POST /musteriler/` ile yeni müşteri eklenir (ad, telefon, e-posta, adres). Adres boş bırakılabilir. Aynı e-posta ikinci kez eklenirse `409` döner.
-- `GET /musteriler/` ile tüm müşteriler listelenir
-- `GET /musteriler/{id}` ile tek müşteri getirilir. Olmayan id için `404` döner.
-- `PUT /musteriler/{id}` ile müşteri bilgileri güncellenir (id değişmez)
-- `DELETE /musteriler/{id}` ile müşteri silinir. Silinen id bir daha kullanılmaz, çünkü sipariş modülü müşteri id'sini kullanacak.
+SonarQube kalite testi ve chatbot entegrasyonu ekip içinde ayrıca paylaştırılacak.
 
-Müşteriler de şimdilik bellekte duruyor. Veritabanına geçilirken sadece `app/routers/musteri.py` içindeki veri erişim fonksiyonları (`kayit_ekle`, `kayitlari_listele`, `id_ile_getir` gibi) değişecek.
+## Yapay zeka kullanımı
 
-## Nasıl çalıştırırım
+| Alan | Kullanılan araç |
+|---|---|
+| Proje iskeleti (FastAPI) | GitHub Copilot |
+| Stok modülü | Claude, GitHub Copilot |
+| Veritabanı bağlantısı | Claude |
+| Stok testleri | Claude |
+| CI hattı | Claude |
+| Kod inceleme ve hata ayıklama | Claude, GitHub Copilot |
+| README düzenleme | Claude |
 
-Önce projeyi bilgisayarına indir:
+Yapay zekanın önerdiği kodlar çalıştırılıp testlerle doğrulandı, anlaşılmayan yerler sorularak öğrenildi.
 
-```
-git clone https://github.com/aycgee/mini-erp.git
-cd mini-erp
-```
+## Testler ve kalite
 
-Sonra sanal ortam oluşturup aç (Windows PowerShell için):
+| Test dosyası | Kapsam | Test sayısı |
+|---|---|---|
+| `test_urunler.py` | Ürün ve stok işlemleri | 14 |
+| `test_musteri.py` | Müşteri işlemleri | 13 |
+| `test_arayuz.py` | Arayüz ana sayfası | 1 |
+| **Toplam** | | **28** |
 
-```
-python -m venv .venv
-.venv\Scripts\Activate.ps1
-```
+**SonarQube:** Henüz taranmadı, sonuç buraya eklenecek.
 
-Gerekli paketleri kur ve uygulamayı başlat:
-
-```
-pip install -r requirements.txt
-uvicorn app.main:app --reload
-```
-
-Tarayıcıda `http://127.0.0.1:8000/docs` adresini açarsan endpoint'leri orada deneyebilirsin.
-
-## Testler
-
-Sanal ortam açıkken proje klasöründe şunu yaz:
+Testleri çalıştırmak için (sanal ortam açıkken):
 
 ```
 python -m pytest
 ```
 
-## Otomatik testler
+## CI hattı
 
-Her pull request'te ve main'e kod girdiğinde GitHub Actions testleri kendiliğinden çalıştırır. Testler geçmezse PR'da kırmızı çarpı görünür. Ayar dosyası `.github/workflows/test.yml`.
+```mermaid
+flowchart LR
+    A[Pull request veya main'e kod] --> B[GitHub Actions]
+    B --> C[Paketler kurulur]
+    C --> D[Testler çalışır]
+    D --> E[Yeşil tik veya kırmızı çarpı]
+```
 
-## Yapay zeka kullanımı
+Ayar dosyası: `.github/workflows/test.yml`
 
-Projede kod yazarken ve kontrol ederken yapay zeka araçlarından yararlanıldı:
+## Modüller
 
-- **Claude:** kod önerileri, hata ayıklama, test yazımı ve PR'lardaki değişikliklerin gözden geçirilmesi
-- **GitHub Copilot:** FastAPI iskeleti, kod düzenleme ve düzeltmeler
+### Ürün ve stok
 
-Yapay zekanın önerdiği kodlar çalıştırılıp testlerle doğrulandı, anlaşılmayan yerler sorularak öğrenildi.
+| İstek | Ne yapar |
+|---|---|
+| `POST /urunler/` | Ürün ekler (ad, fiyat, stok adedi) |
+| `GET /urunler/` | Ürünleri listeler |
+| `GET /urunler/{id}` | Tek ürün getirir, yoksa `404` |
+| `PUT /urunler/{id}` | Ürünü günceller (id değişmez) |
+| `DELETE /urunler/{id}` | Ürünü siler |
+| `POST /urunler/{id}/stok` | Stok girişi (pozitif) veya çıkışı (negatif), yetmezse `400` |
+| `GET /urunler/dusuk-stok?esik=5` | Stoğu azalan ürünleri listeler |
+
+Ürünler SQLite'ta tutuluyor. Sipariş modülü stok düşmek için `stok_dus` fonksiyonunu kullanabilir.
+
+### Müşteri
+
+| İstek | Ne yapar |
+|---|---|
+| `POST /musteriler/` | Müşteri ekler (ad, telefon, e-posta, adres). Adres boş olabilir, aynı e-posta için `409` |
+| `GET /musteriler/` | Müşterileri listeler |
+| `GET /musteriler/{id}` | Tek müşteri getirir, yoksa `404` |
+| `PUT /musteriler/{id}` | Müşteriyi günceller (id değişmez) |
+| `DELETE /musteriler/{id}` | Müşteriyi siler. Silinen id tekrar kullanılmaz, çünkü sipariş modülü bu id'yi kullanacak |
+
+Müşteriler şimdilik bellekte duruyor. Veritabanına geçerken sadece `app/routers/musteri.py` içindeki veri erişim fonksiyonları (`kayit_ekle`, `kayitlari_listele`, `id_ile_getir` gibi) değişecek.
+
+### Arayüz
+
+FastAPI ve Jinja2 ile hazırlanan basit bir HTML arayüzü var: `http://127.0.0.1:8000/arayuz/`
+
+Ana sayfada modüllere ait menüler bulunur, henüz tamamlanmayanlar "Hazırlanıyor" mesajı gösterir.
+
+## Nasıl çalıştırılır
+
+Windows PowerShell için:
+
+```
+git clone https://github.com/aycgee/mini-erp.git
+cd mini-erp
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+python -m uvicorn app.main:app --reload
+```
+
+Endpoint'ler `http://127.0.0.1:8000/docs` adresinden denenebilir.
 
 ## Sırada ne var
 
-Veritabanı bağlantısı, müşteri, tedarikçi, sipariş ve raporlama modülleri, en son da doğal dille sorgulama.
+- Müşteri kayıtlarının veritabanına taşınması
+- Tedarikçi, sipariş ve raporlama modülleri
+- SonarQube kalite raporu
+- Chatbot ile doğal dille sorgulama
 
-Çalışırken uyduğumuz kurallar (branch isimleri, commit mesajları) için [CONTRIBUTING.md](CONTRIBUTING.md) dosyasına bakabilirsin.
-
-## Arayüz
-
-Uygulamanın basit HTML arayüzüne şu adresten ulaşabilirsiniz:
-
-http://127.0.0.1:8000/arayuz/
-
-Arayüz FastAPI ve Jinja2 kullanılarak hazırlanmıştır. Ana sayfada uygulama modüllerine ait menüler bulunur. Henüz tamamlanmayan modüller için “Hazırlanıyor” mesajı gösterilir.
-
-Görmek için repoyu klonla > gerekli paketleri kur ve uygulamayı başlat >
-python -m uvicorn app.main:app --reload > tarayıcınızda http://127.0.0.1:8000/arayuz/ adresi açın.
+Çalışma kurallarımız (branch isimleri, commit mesajları) için [CONTRIBUTING.md](CONTRIBUTING.md) dosyasına bakabilirsiniz.
