@@ -1,14 +1,17 @@
+import pytest
 from fastapi.testclient import TestClient
 
+from app import database
 from app.main import app
-from app.routers import urunler
 
 client = TestClient(app)
 
 
-def setup_function():
-    # Her testten önce ürün listesini boşalt, testler birbirini etkilemesin
-    urunler.urunler.clear()
+@pytest.fixture(autouse=True)
+def gecici_veritabani(tmp_path, monkeypatch):
+    # Her test boş ve geçici bir veritabanı kullanır, gerçek veriye dokunmaz
+    monkeypatch.setattr(database, "DB_YOLU", tmp_path / "test.db")
+    database.tablolari_olustur()
 
 
 def test_urun_ekle():
