@@ -31,7 +31,7 @@ SonarQube kalite testi ve chatbot entegrasyonu ekip içinde ayrıca paylaştır�
 | CI hattı | Claude |
 | Kod inceleme ve hata ayıklama | Claude, GitHub Copilot |
 | README düzenleme | Claude |
-| Arayüz ve raporlama | Gemini Claude GitHub|
+| Arayüz ve raporlama | Gemini, Claude, GitHub Copilot |
 
 Yapay zekanın önerdiği kodlar çalıştırılıp testlerle doğrulandı, anlaşılmayan yerler sorularak öğrenildi.
 
