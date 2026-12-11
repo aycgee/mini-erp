@@ -13,7 +13,7 @@ Amacımız küçük bir işletmenin temel kayıtlarını sade bir uygulamada top
 | Kişi | Sorumluluk | Durum |
 |---|---|---|
 | Aycan Genç | Proje altyapısı (iskelet, veritabanı, CI) ve stok modülü | Tamamlandı |
-| Beyza Özen | Müşteri modülü | Hazırlanıyor |
+| Beyza Özen | Müşteri modülü | Tamamlandı |
 | Sude Akgün | Sipariş modülü | Hazırlanıyor |
 | Selin Damla Akarca | Arayüz ve raporlama | Tamamlandı |
 | Neslihan Şahan | Tedarikçi modülü | Hazırlanıyor |
@@ -28,6 +28,7 @@ SonarQube kalite testi ve chatbot entegrasyonu ekip içinde ayrıca paylaştır�
 | Stok modülü | Claude, GitHub Copilot |
 | Veritabanı bağlantısı | Claude |
 | Stok testleri | Claude |
+| Müşteri modülü ve veritabanına geçişi | Claude |
 | CI hattı | Claude |
 | Kod inceleme ve hata ayıklama | Claude, GitHub Copilot |
 | README düzenleme | Claude |
@@ -40,9 +41,9 @@ Yapay zekanın önerdiği kodlar çalıştırılıp testlerle doğrulandı, anla
 | Test dosyası | Kapsam | Test sayısı |
 |---|---|---|
 | `test_urunler.py` | Ürün ve stok işlemleri | 14 |
-| `test_musteri.py` | Müşteri işlemleri | 20 |
+| `test_musteri.py`, `test_musteri_dogrulama.py` | Müşteri işlemleri ve doğrulama | 21 |
 | `test_arayuz.py` | Arayüz ve raporlama sayfaları | 14 |
-| **Toplam** | | **48** |
+| **Toplam** | | **49** |
 
 **SonarQube:** Henüz taranmadı, sonuç buraya eklenecek.
 
@@ -90,7 +91,7 @@ Ayar dosyası: `.github/workflows/test.yml`
 | `PUT /musteriler/{id}` | Müşteriyi günceller (id değişmez) |
 | `DELETE /musteriler/{id}` | Müşteriyi siler. Silinen id tekrar kullanılmaz, çünkü sipariş modülü bu id'yi kullanacak |
 
-Müşteriler şimdilik bellekte duruyor. Veritabanına geçerken sadece `app/routers/musteri.py` içindeki veri erişim fonksiyonları (`kayit_ekle`, `kayitlari_listele`, `id_ile_getir` gibi) değişecek.
+Müşteriler SQLite'ta tutuluyor. Aynı e-postanın tekrar eklenmesini veritabanındaki `UNIQUE` kısıtı da engelliyor, silinen id'nin tekrar kullanılmaması `AUTOINCREMENT` ile sağlanıyor. Veri erişimi `app/routers/musteri.py` içindeki fonksiyonlarda (`kayit_ekle`, `kayitlari_listele`, `id_ile_getir` gibi) toplanmıştır, endpoint'ler bunları çağırır.
 
 ### Arayüz
 
@@ -116,7 +117,6 @@ Endpoint'ler `http://127.0.0.1:8000/docs` adresinden denenebilir.
 
 ## Sırada ne var
 
-- Müşteri kayıtlarının veritabanına taşınması
 - Tedarikçi ve sipariş modülleri
 - SonarQube kalite raporu
 - Chatbot ile doğal dille sorgulama
