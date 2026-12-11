@@ -42,7 +42,7 @@ Yapay zekanın önerdiği kodlar çalıştırılıp testlerle doğrulandı, anla
 | `test_urunler.py` | Ürün ve stok işlemleri | 14 |
 | `test_musteri.py` | Müşteri işlemleri | 20 |
 | `test_arayuz.py` | Arayüz ve raporlama sayfaları | 5 |
-| **Toplam** | | **39** |
+| **Toplam** | | **45** |
 
 **SonarQube:** Henüz taranmadı, sonuç buraya eklenecek.
 
@@ -94,8 +94,7 @@ Müşteriler şimdilik bellekte duruyor. Veritabanına geçerken sadece `app/rou
 
 ### Arayüz
 
-
-FastAPI ve Jinja2 ile hazırlanan HTML arayüzüne `http://127.0.0.1:8000/arayuz/` adresinden ulaşılabilir. Ana sayfa menüsünün yanı sıra ürün listesi (`/arayuz/urunler`), müşteri listesi (`/arayuz/musteriler`) ve stok raporu (`/arayuz/rapor`) sayfaları aktiftir; henüz tamamlanmayan modüller "Hazırlanıyor" olarak görünür.
+FastAPI ve Jinja2 ile hazırlanan HTML arayüzüne `http://127.0.0.1:8000/arayuz/` adresinden ulaşılabilir. Ana sayfa menüsünün yanı sıra ürün listesi (`/arayuz/urunler`), yeni ürün ekleme formu (`/arayuz/urunler/ekle`), müşteri listesi (`/arayuz/musteriler`), yeni müşteri ekleme formu (`/arayuz/musteriler/ekle`) ve stok raporu (`/arayuz/rapor`) sayfaları aktiftir; henüz tamamlanmayan modüller "Hazırlanıyor" olarak görünür.
 
 
 ## Nasıl çalıştırılır

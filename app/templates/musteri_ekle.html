@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ baslik }} | MiniERP</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; background: #f4f7fb; color: #1e293b; font-family: Arial, sans-serif; }
+        .ust-bar { min-height: 68px; padding: 0 7%; display: flex; align-items: center; justify-content: space-between; background: #172033; }
+        .logo { color: white; font-size: 21px; font-weight: bold; text-decoration: none; }
+        .logo span { color: #60a5fa; }
+        .ust-menu { display: flex; gap: 20px; }
+        .ust-menu a { color: #cbd5e1; font-size: 14px; text-decoration: none; }
+        .ust-menu a:hover { color: white; }
+        .icerik { width: 86%; max-width: 650px; margin: 35px auto; }
+        h1 { margin: 0 0 20px; font-size: 26px; }
+        .kart { background: white; border: 1px solid #e2e8f0; border-radius: 10px; padding: 24px; box-shadow: 0 3px 10px #0f172a0d; }
+        .hata-kutusu { margin-bottom: 18px; padding: 12px 14px; border: 1px solid #fecaca; border-radius: 8px; background: #fef2f2; color: #b91c1c; font-size: 14px; }
+        .alan { margin-bottom: 16px; }
+        label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: bold; color: #334155; }
+        input, textarea { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; font-family: Arial, sans-serif; }
+        input:focus, textarea:focus { outline: none; border-color: #2563eb; }
+        .buton-grup { display: flex; gap: 12px; margin-top: 22px; }
+        .btn-kaydet { padding: 10px 18px; border: none; border-radius: 8px; background: #2563eb; color: white; font-size: 14px; font-weight: bold; cursor: pointer; }
+        .btn-kaydet:hover { background: #1d4ed8; }
+        .btn-iptal { padding: 10px 18px; border: 1px solid #cbd5e1; border-radius: 8px; background: #f8fafc; color: #334155; font-size: 14px; text-decoration: none; }
+        .btn-iptal:hover { background: #e2e8f0; }
+    </style>
+</head>
+<body>
+    <header class="ust-bar">
+        <a href="/arayuz/" class="logo">Mini<span>ERP</span></a>
+        <nav class="ust-menu">
+            <a href="/arayuz/">Ana Sayfa</a>
+            <a href="/arayuz/urunler">Ürünler</a>
+            <a href="/arayuz/musteriler">Müşteriler</a>
+            <a href="/arayuz/rapor">Rapor</a>
+        </nav>
+    </header>
+
+    <main class="icerik">
+        <h1>{{ baslik }}</h1>
+        <div class="kart">
+            {% if hata %}
+            <div class="hata-kutusu">{{ hata }}</div>
+            {% endif %}
+
+            <form method="post" action="/arayuz/musteriler/ekle">
+                <div class="alan">
+                    <label for="ad">Ad Soyad</label>
+                    <input type="text" id="ad" name="ad" value="{{ form_veri.ad if form_veri else '' }}" required>
+                </div>
+
+                <div class="alan">
+                    <label for="telefon">Telefon (10-11 hane)</label>
+                    <input type="text" id="telefon" name="telefon" placeholder="05551112233" value="{{ form_veri.telefon if form_veri else '' }}" required>
+                </div>
+
+                <div class="alan">
+                    <label for="eposta">E-posta</label>
+                    <input type="email" id="eposta" name="eposta" value="{{ form_veri.eposta if form_veri else '' }}" required>
+                </div>
+
+                <div class="alan">
+                    <label for="adres">Adres (İsteğe bağlı)</label>
+                    <textarea id="adres" name="adres" rows="3">{{ form_veri.adres if form_veri else '' }}</textarea>
+                </div>
+
+                <div class="buton-grup">
+                    <button type="submit" class="btn-kaydet">Müşteriyi Kaydet</button>
+                    <a href="/arayuz/musteriler" class="btn-iptal">Listeye Dön</a>
+                </div>
+            </form>
+        </div>
+    </main>
+</body>
+</html>
