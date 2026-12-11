@@ -1,6 +1,7 @@
-from fastapi import APIRouter, Request
-from fastapi.responses import HTMLResponse
+from fastapi import APIRouter, Form, HTTPException, Request
+from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
+from pydantic import ValidationError
 
 from app.database import baglanti
 from app.routers import musteri
@@ -32,6 +33,45 @@ def urunler_sayfasi(request: Request):
     )
 
 
+@router.get("/urunler/ekle", response_class=HTMLResponse)
+def urun_ekle_formu(request: Request):
+    return templates.TemplateResponse(
+        request=request,
+        name="urun_ekle.html",
+        context={"baslik": "Yeni Ürün Ekle", "hata": None, "form_veri": None},
+    )
+
+
+@router.post("/urunler/ekle", response_class=HTMLResponse)
+def urun_ekle_kaydet(
+    request: Request,
+    ad: str = Form(...),
+    fiyat: float = Form(...),
+    stok_adedi: int = Form(...),
+):
+    temiz_ad = ad.strip()
+    if not temiz_ad or fiyat <= 0 or stok_adedi < 0:
+        return templates.TemplateResponse(
+            request=request,
+            name="urun_ekle.html",
+            status_code=400,
+            context={
+                "baslik": "Yeni Ürün Ekle",
+                "hata": "Ürün adı boş olamaz, fiyat 0'dan büyük ve stok 0 veya üzeri olmalıdır.",
+                "form_veri": {"ad": ad, "fiyat": fiyat, "stok_adedi": stok_adedi},
+            },
+        )
+
+    with baglanti() as conn:
+        conn.execute(
+            "INSERT INTO urunler (ad, fiyat, stok_adedi) VALUES (?, ?, ?)",
+            (temiz_ad, fiyat, stok_adedi),
+        )
+        conn.commit()
+
+    return RedirectResponse(url="/arayuz/urunler", status_code=303)
+
+
 @router.get("/musteriler", response_class=HTMLResponse)
 def musteriler_sayfasi(request: Request):
     musteri_listesi = musteri.kayitlari_listele()
@@ -40,6 +80,55 @@ def musteriler_sayfasi(request: Request):
         name="musteriler.html",
         context={"baslik": "Müşteri Listesi", "musteriler": musteri_listesi},
     )
+
+
+@router.get("/musteriler/ekle", response_class=HTMLResponse)
+def musteri_ekle_formu(request: Request):
+    return templates.TemplateResponse(
+        request=request,
+        name="musteri_ekle.html",
+        context={"baslik": "Yeni Müşteri Ekle", "hata": None, "form_veri": None},
+    )
+
+
+@router.post("/musteriler/ekle", response_class=HTMLResponse)
+def musteri_ekle_kaydet(
+    request: Request,
+    ad: str = Form(...),
+    telefon: str = Form(...),
+    eposta: str = Form(...),
+    adres: str = Form(""),
+):
+    form_veri = {"ad": ad, "telefon": telefon, "eposta": eposta, "adres": adres}
+    try:
+        yeni_musteri = musteri.MusteriOlustur(
+            ad=ad, telefon=telefon, eposta=eposta, adres=adres
+        )
+        musteri.kayit_ekle(yeni_musteri)
+    except ValidationError:
+        return templates.TemplateResponse(
+            request=request,
+            name="musteri_ekle.html",
+            status_code=400,
+            context={
+                "baslik": "Yeni Müşteri Ekle",
+                "hata": "Lütfen bilgileri kontrol edin (telefon 10-11 haneli rakam ve e-posta geçerli olmalıdır).",
+                "form_veri": form_veri,
+            },
+        )
+    except HTTPException as exc:
+        return templates.TemplateResponse(
+            request=request,
+            name="musteri_ekle.html",
+            status_code=exc.status_code,
+            context={
+                "baslik": "Yeni Müşteri Ekle",
+                "hata": exc.detail,
+                "form_veri": form_veri,
+            },
+        )
+
+    return RedirectResponse(url="/arayuz/musteriler", status_code=303)
 
 
 @router.get("/rapor", response_class=HTMLResponse)

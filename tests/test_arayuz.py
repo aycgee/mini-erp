@@ -72,3 +72,71 @@ def test_bos_rapor_sayfasi_acilir():
 
     assert cevap.status_code == 200
     assert "0.00" in cevap.text
+
+
+def test_urun_ekle_formu_acilir():
+    cevap = client.get("/arayuz/urunler/ekle")
+
+    assert cevap.status_code == 200
+    assert "text/html" in cevap.headers["content-type"]
+    assert "Yeni Ürün Ekle" in cevap.text
+
+
+def test_urun_ekle_formu_kaydeder():
+    cevap = client.post(
+        "/arayuz/urunler/ekle",
+        data={"ad": "Silgi", "fiyat": 15.0, "stok_adedi": 8},
+    )
+
+    assert cevap.status_code == 200
+    assert "Silgi" in cevap.text
+    assert "15.00" in cevap.text
+
+
+def test_urun_ekle_gecersiz_veri_hata_verir():
+    cevap = client.post(
+        "/arayuz/urunler/ekle",
+        data={"ad": "   ", "fiyat": 0, "stok_adedi": -1},
+    )
+
+    assert cevap.status_code == 400
+    assert "Ürün adı boş olamaz" in cevap.text
+
+
+def test_musteri_ekle_formu_acilir():
+    cevap = client.get("/arayuz/musteriler/ekle")
+
+    assert cevap.status_code == 200
+    assert "text/html" in cevap.headers["content-type"]
+    assert "Yeni Müşteri Ekle" in cevap.text
+
+
+def test_musteri_ekle_formu_kaydeder():
+    cevap = client.post(
+        "/arayuz/musteriler/ekle",
+        data={
+            "ad": "Elif Yılmaz",
+            "telefon": "05554443322",
+            "eposta": "elif@mail.com",
+            "adres": "İskenderun",
+        },
+    )
+
+    assert cevap.status_code == 200
+    assert "Elif Yılmaz" in cevap.text
+    assert "elif@mail.com" in cevap.text
+
+
+def test_musteri_ekle_gecersiz_telefon_hata_verir():
+    cevap = client.post(
+        "/arayuz/musteriler/ekle",
+        data={
+            "ad": "Elif Yılmaz",
+            "telefon": "123",
+            "eposta": "elif@mail.com",
+            "adres": "",
+        },
+    )
+
+    assert cevap.status_code == 400
+    assert "Lütfen bilgileri kontrol edin" in cevap.text
