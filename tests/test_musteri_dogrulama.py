@@ -1,7 +1,8 @@
+import pytest
 from fastapi.testclient import TestClient
 
+from app import database
 from app.main import app
-from app.routers import musteri
 
 client = TestClient(app)
 
@@ -12,9 +13,11 @@ GECERLI_MUSTERI = {
 }
 
 
-def setup_function():
-    # Her testten önce müşteri listesini ve id sayacını sıfırla
-    musteri.sifirla()
+@pytest.fixture(autouse=True)
+def gecici_veritabani(tmp_path, monkeypatch):
+    # Her test boş ve geçici bir veritabanı kullanır, gerçek veriye dokunmaz
+    monkeypatch.setattr(database, "DB_YOLU", tmp_path / "test.db")
+    database.tablolari_olustur()
 
 
 def test_gecersiz_eposta_reddedilir():
