@@ -116,7 +116,7 @@ Endpoint'ler `http://127.0.0.1:8000/docs` adresinden denenebilir.
 ## Sırada ne var
 
 - Müşteri kayıtlarının veritabanına taşınması
-- Tedarikçi, sipariş ve modülleri
+- Tedarikçi ve sipariş modülleri
 - SonarQube kalite raporu
 - Chatbot ile doğal dille sorgulama
 
