@@ -1,71 +1,139 @@
-<!DOCTYPE html>
-<html lang="tr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ baslik }} | MiniERP</title>
-    <style>
-        body { margin: 0; background: #f4f7fb; color: #1e293b; font-family: Arial, sans-serif; }
-        .ust-bar { min-height: 68px; padding: 0 7%; display: flex; align-items: center; justify-content: space-between; background: #172033; }
-        .logo { color: white; font-size: 21px; font-weight: bold; text-decoration: none; }
-        .logo span { color: #60a5fa; }
-        .ust-menu { display: flex; gap: 20px; }
-        .ust-menu a { color: #cbd5e1; font-size: 14px; text-decoration: none; }
-        .ust-menu a:hover { color: white; }
-        .icerik { width: 86%; max-width: 1100px; margin: 35px auto; }
-        .sayfa-ust { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
-        h1 { margin: 0; font-size: 26px; }
-        .btn-ekle { padding: 10px 16px; border-radius: 8px; background: #2563eb; color: white; font-size: 14px; font-weight: bold; text-decoration: none; white-space: nowrap; }
-        .btn-ekle:hover { background: #1d4ed8; }
-        .kart { background: white; border: 1px solid #e2e8f0; border-radius: 10px; padding: 20px; box-shadow: 0 3px 10px #0f172a0d; }
-        table { width: 100%; border-collapse: collapse; }
-        th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid #e2e8f0; }
-        th { background: #f8fafc; color: #475569; font-size: 13px; }
-        .bos-mesaj { color: #64748b; margin: 0; }
-    </style>
-</head>
-<body>
-    <header class="ust-bar">
-        <a href="/arayuz/" class="logo">Mini<span>ERP</span></a>
-        <nav class="ust-menu">
-            <a href="/arayuz/">Ana Sayfa</a>
-            <a href="/arayuz/urunler">Ürünler</a>
-            <a href="/arayuz/musteriler">Müşteriler</a>
-            <a href="/arayuz/rapor">Rapor</a>
-        </nav>
-    </header>
+{% extends "base.html" %}
 
-    <main class="icerik">
-        <div class="sayfa-ust">
-            <h1>{{ baslik }}</h1>
-            <a href="/arayuz/urunler/ekle" class="btn-ekle">+ Yeni Ürün Ekle</a>
+{% block ekstra_stil %}
+<style>
+    .filtre-cubugu {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 16px;
+        flex-wrap: wrap;
+    }
+    .arama-input {
+        padding: 9px 14px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        font-size: 14px;
+        width: 280px;
+        max-width: 100%;
+    }
+    .arama-input:focus {
+        outline: none;
+        border-color: var(--primary);
+    }
+    .filtre-grup {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+    }
+    .filtre-btn {
+        padding: 7px 12px;
+        border-radius: 8px;
+        border: 1px solid #cbd5e1;
+        background: #ffffff;
+        color: #475569;
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+    }
+    .filtre-btn.aktif {
+        background: #0f172a;
+        color: #ffffff;
+        border-color: #0f172a;
+    }
+</style>
+{% endblock %}
+
+{% block icerik %}
+<div class="sayfa-ust">
+    <div>
+        <h1>{{ baslik }}</h1>
+        <p class="alt-aciklama">Toplam {{ urunler|length }} ürün listeleniyor.</p>
+    </div>
+    <a href="/arayuz/urunler/ekle" class="btn-birincil">+ Yeni Ürün Ekle</a>
+</div>
+
+<div class="kart">
+    {% if urunler %}
+    <div class="filtre-cubugu">
+        <input type="text" id="urunArama" class="arama-input" placeholder="Ürün adı veya ID ara...">
+        <div class="filtre-grup">
+            <button type="button" class="filtre-btn aktif" data-durum="tumu">Tümü</button>
+            <button type="button" class="filtre-btn" data-durum="yeterli">Stokta (&gt;5)</button>
+            <button type="button" class="filtre-btn" data-durum="kritik">Kritik Stok (1-5)</button>
+            <button type="button" class="filtre-btn" data-durum="tukendi">Tükendi (0)</button>
         </div>
-        <div class="kart">
-            {% if urunler %}
-            <table>
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Ürün Adı</th>
-                        <th>Fiyat (₺)</th>
-                        <th>Stok Adedi</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for urun in urunler %}
-                    <tr>
-                        <td>{{ urun.id }}</td>
-                        <td>{{ urun.ad }}</td>
-                        <td>{{ "%.2f"|format(urun.fiyat) }} ₺</td>
-                        <td>{{ urun.stok_adedi }}</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-            {% else %}
-            <p class="bos-mesaj">Henüz kayıtlı ürün bulunmuyor.</p>
-            {% endif %}
-        </div>
-    </main>
-</body>
-</html>
+    </div>
+
+    <table id="urunTablosu">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Ürün Adı</th>
+                <th>Birim Fiyat</th>
+                <th>Stok Adedi</th>
+                <th>Toplam Değer</th>
+                <th>Stok Durumu</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for urun in urunler %}
+            {% set durum = 'tukendi' if urun.stok_adedi == 0 else ('kritik' if urun.stok_adedi <= 5 else 'yeterli') %}
+            <tr data-durum="{{ durum }}">
+                <td class="sayi-sutun">#{{ urun.id }}</td>
+                <td><strong>{{ urun.ad }}</strong></td>
+                <td class="sayi-sutun">{{ "%.2f"|format(urun.fiyat) }} ₺</td>
+                <td class="sayi-sutun">{{ urun.stok_adedi }}</td>
+                <td class="sayi-sutun">{{ "%.2f"|format(urun.fiyat * urun.stok_adedi) }} ₺</td>
+                <td>
+                    {% if urun.stok_adedi == 0 %}
+                    <span class="rozet rozet-kirmizi">Tükendi</span>
+                    {% elif urun.stok_adedi <= 5 %}
+                    <span class="rozet rozet-turuncu">Kritik Stok</span>
+                    {% else %}
+                    <span class="rozet rozet-yesil">Stokta</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p style="color: var(--text-muted); margin: 0;">Henüz kayıtlı ürün bulunmuyor.</p>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block ekstra_script %}
+<script>
+    const aramaInput = document.getElementById("urunArama");
+    const filtreBtnler = document.querySelectorAll(".filtre-btn");
+    const satirlar = document.querySelectorAll("#urunTablosu tbody tr");
+    let seciliDurum = "tumu";
+
+    function tabloyuFiltrele() {
+        const aranan = (aramaInput ? aramaInput.value : "").toLowerCase().trim();
+        satirlar.forEach(function (satir) {
+            const metin = satir.textContent.toLowerCase();
+            const durum = satir.getAttribute("data-durum");
+            const metinUyumu = metin.includes(aranan);
+            const durumUyumu = seciliDurum === "tumu" || durum === seciliDurum;
+            satir.style.display = (metinUyumu && durumUyumu) ? "" : "none";
+        });
+    }
+
+    if (aramaInput) {
+        aramaInput.addEventListener("input", tabloyuFiltrele);
+    }
+
+    filtreBtnler.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+            filtreBtnler.forEach(function (b) { b.classList.remove("aktif"); });
+            btn.classList.add("aktif");
+            seciliDurum = btn.getAttribute("data-durum");
+            tabloyuFiltrele();
+        });
+    });
+</script>
+{% endblock %}

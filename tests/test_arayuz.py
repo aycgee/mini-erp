@@ -140,3 +140,46 @@ def test_musteri_ekle_gecersiz_telefon_hata_verir():
 
     assert cevap.status_code == 400
     assert "Lütfen bilgileri kontrol edin" in cevap.text
+
+
+def test_ana_sayfa_kpi_ve_kritik_stok_gosterir():
+    client.post("/urunler/", json={"ad": "Toner", "fiyat": 250.0, "stok_adedi": 2})
+    client.post(
+        "/musteriler/",
+        json={
+            "ad": "Mert Demir",
+            "telefon": "05559998877",
+            "eposta": "mert@mail.com",
+            "adres": "Adana",
+        },
+    )
+
+    cevap = client.get("/arayuz/")
+
+    assert cevap.status_code == 200
+    assert "Mini ERP Kontrol Paneli" in cevap.text
+    assert "500.00" in cevap.text
+    assert "Toner" in cevap.text
+    assert "Kritik Stok" in cevap.text
+
+
+def test_urunler_durum_rozetleri_ve_bildirim_gosterir():
+    client.post("/urunler/", json={"ad": "Biten Ürün", "fiyat": 40.0, "stok_adedi": 0})
+    cevap = client.post(
+        "/arayuz/urunler/ekle",
+        data={"ad": "Yeni Kalem", "fiyat": 20.0, "stok_adedi": 15},
+    )
+
+    assert cevap.status_code == 200
+    assert "Kayıt başarıyla sisteme eklendi." in cevap.text
+    assert "Tükendi" in cevap.text
+    assert "Stokta" in cevap.text
+
+
+def test_rapor_tum_envanteri_listeler():
+    client.post("/urunler/", json={"ad": "Klasör", "fiyat": 35.0, "stok_adedi": 10})
+    cevap = client.get("/arayuz/rapor")
+
+    assert cevap.status_code == 200
+    assert "Tüm Envanter Değerleme Dökümü" in cevap.text
+    assert "Raporu Yazdır / PDF" in cevap.text
