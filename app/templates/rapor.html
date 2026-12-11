@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ baslik }} | MiniERP</title>
+    <style>
+        body { margin: 0; background: #f4f7fb; color: #1e293b; font-family: Arial, sans-serif; }
+        .ust-bar { min-height: 68px; padding: 0 7%; display: flex; align-items: center; justify-content: space-between; background: #172033; }
+        .logo { color: white; font-size: 21px; font-weight: bold; text-decoration: none; }
+        .logo span { color: #60a5fa; }
+        .ust-menu { display: flex; gap: 20px; }
+        .ust-menu a { color: #cbd5e1; font-size: 14px; text-decoration: none; }
+        .ust-menu a:hover { color: white; }
+        .icerik { width: 86%; max-width: 1100px; margin: 35px auto; }
+        h1 { margin: 0 0 24px; font-size: 26px; }
+        h2 { margin: 32px 0 16px; font-size: 20px; }
+        .ozet-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; }
+        .ozet-kart { background: white; border: 1px solid #e2e8f0; border-radius: 10px; padding: 22px; box-shadow: 0 3px 10px #0f172a0d; }
+        .ozet-baslik { color: #64748b; font-size: 14px; margin-bottom: 8px; }
+        .ozet-deger { font-size: 28px; font-weight: bold; color: #1e293b; }
+        .kart { background: white; border: 1px solid #e2e8f0; border-radius: 10px; padding: 20px; box-shadow: 0 3px 10px #0f172a0d; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+        th { background: #f8fafc; color: #475569; font-size: 13px; }
+        .uyari-stok { color: #dc2626; font-weight: bold; }
+        .bos-mesaj { color: #64748b; margin: 0; }
+    </style>
+</head>
+<body>
+    <header class="ust-bar">
+        <a href="/arayuz/" class="logo">Mini<span>ERP</span></a>
+        <nav class="ust-menu">
+            <a href="/arayuz/">Ana Sayfa</a>
+            <a href="/arayuz/urunler">Ürünler</a>
+            <a href="/arayuz/musteriler">Müşteriler</a>
+            <a href="/arayuz/rapor">Rapor</a>
+        </nav>
+    </header>
+
+    <main class="icerik">
+        <h1>{{ baslik }}</h1>
+
+        <div class="ozet-grid">
+            <div class="ozet-kart">
+                <div class="ozet-baslik">Toplam Ürün Sayısı</div>
+                <div class="ozet-deger">{{ toplam_urun }}</div>
+            </div>
+            <div class="ozet-kart">
+                <div class="ozet-baslik">Toplam Stok Değeri</div>
+                <div class="ozet-deger">{{ "%.2f"|format(toplam_stok_degeri) }} ₺</div>
+            </div>
+            <div class="ozet-kart">
+                <div class="ozet-baslik">Stoğu Azalan Ürün</div>
+                <div class="ozet-deger">{{ dusuk_stok_urunler|length }}</div>
+            </div>
+        </div>
+
+        <h2>Stoğu Azalan Ürünler (5 ve Altı)</h2>
+        <div class="kart">
+            {% if dusuk_stok_urunler %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Ürün Adı</th>
+                        <th>Fiyat</th>
+                        <th>Kalan Stok</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for urun in dusuk_stok_urunler %}
+                    <tr>
+                        <td>{{ urun.id }}</td>
+                        <td>{{ urun.ad }}</td>
+                        <td>{{ "%.2f"|format(urun.fiyat) }} ₺</td>
+                        <td class="uyari-stok">{{ urun.stok_adedi }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p class="bos-mesaj">Stoğu kritik seviyede olan ürün bulunmuyor.</p>
+            {% endif %}
+        </div>
+    </main>
+</body>
+</html>
