@@ -15,7 +15,7 @@ Amacımız küçük bir işletmenin temel kayıtlarını sade bir uygulamada top
 | Aycan Genç | Proje altyapısı (iskelet, veritabanı, CI) ve stok modülü | Tamamlandı |
 | Beyza Özen | Müşteri modülü | Hazırlanıyor |
 | Sude Akgün | Sipariş modülü | Hazırlanıyor |
-| Selin Damla Akarca | Arayüz ve raporlama | Hazırlanıyor |
+| Selin Damla Akarca | Arayüz ve raporlama | Tamamlandı |
 | Neslihan Şahan | Tedarikçi modülü | Hazırlanıyor |
 
 SonarQube kalite testi ve chatbot entegrasyonu ekip içinde ayrıca paylaştırılacak.
@@ -31,6 +31,7 @@ SonarQube kalite testi ve chatbot entegrasyonu ekip içinde ayrıca paylaştır�
 | CI hattı | Claude |
 | Kod inceleme ve hata ayıklama | Claude, GitHub Copilot |
 | README düzenleme | Claude |
+| Arayüz ve raporlama | Gemini Claude GitHub|
 
 Yapay zekanın önerdiği kodlar çalıştırılıp testlerle doğrulandı, anlaşılmayan yerler sorularak öğrenildi.
 
@@ -40,8 +41,8 @@ Yapay zekanın önerdiği kodlar çalıştırılıp testlerle doğrulandı, anla
 |---|---|---|
 | `test_urunler.py` | Ürün ve stok işlemleri | 14 |
 | `test_musteri.py` | Müşteri işlemleri | 20 |
-| `test_arayuz.py` | Arayüz ana sayfası | 1 |
-| **Toplam** | | **35** |
+| `test_arayuz.py` | Arayüz ve raporlama sayfaları | 5 |
+| **Toplam** | | **39** |
 
 **SonarQube:** Henüz taranmadı, sonuç buraya eklenecek.
 
@@ -93,9 +94,9 @@ Müşteriler şimdilik bellekte duruyor. Veritabanına geçerken sadece `app/rou
 
 ### Arayüz
 
-FastAPI ve Jinja2 ile hazırlanan basit bir HTML arayüzü var: `http://127.0.0.1:8000/arayuz/`
 
-Ana sayfada modüllere ait menüler bulunur, henüz tamamlanmayanlar "Hazırlanıyor" mesajı gösterir.
+FastAPI ve Jinja2 ile hazırlanan HTML arayüzüne `http://127.0.0.1:8000/arayuz/` adresinden ulaşılabilir. Ana sayfa menüsünün yanı sıra ürün listesi (`/arayuz/urunler`), müşteri listesi (`/arayuz/musteriler`) ve stok raporu (`/arayuz/rapor`) sayfaları aktiftir; henüz tamamlanmayan modüller "Hazırlanıyor" olarak görünür.
+
 
 ## Nasıl çalıştırılır
 
@@ -115,7 +116,7 @@ Endpoint'ler `http://127.0.0.1:8000/docs` adresinden denenebilir.
 ## Sırada ne var
 
 - Müşteri kayıtlarının veritabanına taşınması
-- Tedarikçi, sipariş ve raporlama modülleri
+- Tedarikçi, sipariş ve modülleri
 - SonarQube kalite raporu
 - Chatbot ile doğal dille sorgulama
 
