@@ -39,9 +39,9 @@ Yapay zekanın önerdiği kodlar çalıştırılıp testlerle doğrulandı, anla
 | Test dosyası | Kapsam | Test sayısı |
 |---|---|---|
 | `test_urunler.py` | Ürün ve stok işlemleri | 14 |
-| `test_musteri.py` | Müşteri işlemleri | 13 |
+| `test_musteri.py` | Müşteri işlemleri | 20 |
 | `test_arayuz.py` | Arayüz ana sayfası | 1 |
-| **Toplam** | | **28** |
+| **Toplam** | | **35** |
 
 **SonarQube:** Henüz taranmadı, sonuç buraya eklenecek.
 
@@ -83,7 +83,7 @@ Ayar dosyası: `.github/workflows/test.yml`
 
 | İstek | Ne yapar |
 |---|---|
-| `POST /musteriler/` | Müşteri ekler (ad, telefon, e-posta, adres). Adres boş olabilir, aynı e-posta için `409` |
+| `POST /musteriler/` | Müşteri ekler (ad, telefon, e-posta, adres). Adres boş olabilir, aynı e-posta için `409`. Telefon 10-11 haneli rakam, e-posta geçerli olmalı, değilse `422` |
 | `GET /musteriler/` | Müşterileri listeler |
 | `GET /musteriler/{id}` | Tek müşteri getirir, yoksa `404` |
 | `PUT /musteriler/{id}` | Müşteriyi günceller (id değişmez) |
