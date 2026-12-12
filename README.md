@@ -95,8 +95,6 @@ Müşteriler SQLite'ta tutuluyor. Aynı e-postanın tekrar eklenmesini veritaban
 
 ### Arayüz
 
-### Arayüz
-
 FastAPI ve Jinja2 ile hazırlanan ERP arayüzüne `http://127.0.0.1:8000/arayuz/` adresinden ulaşılabilir.
 Grafikli kontrol paneli (`/arayuz/`), anlık arama ve stok rozetli ürün listesi (`/arayuz/urunler`), ürün ekleme (`/arayuz/urunler/ekle`), müşteri listesi (`/arayuz/musteriler`), müşteri ekleme (`/arayuz/musteriler/ekle`) ve yazdırılabilir stok raporu (`/arayuz/rapor`) aktiftir; tamamlanmayan modüller "Hazırlanıyor" olarak görünür.
 
