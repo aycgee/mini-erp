@@ -1,65 +1,73 @@
+import sqlite3
+
 from fastapi import APIRouter, HTTPException
 
+from app import database
 from app.models.musteri import Musteri, MusteriOlustur
 
 router = APIRouter(prefix="/musteriler", tags=["Müşteriler"])
 
-# Veritabanı gelene kadar müşterileri geçici olarak bellekte tutuyoruz
-musteriler: list[Musteri] = []
-sonraki_id = 1
-
 
 # --- Veri erişim fonksiyonları ---
-# Veritabanına geçilince sadece bu fonksiyonlar değişecek, endpoint'lere dokunulmayacak.
+# Müşteriler SQLite'ta tutulur. Endpoint'ler sadece bu fonksiyonları çağırır.
+
+
+def _satirdan_musteri(satir) -> Musteri:
+    return Musteri(**dict(satir))
 
 
 def kayit_ekle(yeni: MusteriOlustur) -> Musteri:
-    global sonraki_id
-    musteri = Musteri(id=sonraki_id, **yeni.model_dump())
-    sonraki_id += 1
-    musteriler.append(musteri)
-    return musteri
+    try:
+        with database.baglanti() as conn:
+            imlec = conn.execute(
+                "INSERT INTO musteriler (ad, telefon, eposta, adres) VALUES (?, ?, ?, ?)",
+                (yeni.ad, yeni.telefon, yeni.eposta, yeni.adres),
+            )
+            musteri_id = imlec.lastrowid
+    except sqlite3.IntegrityError:
+        raise HTTPException(status_code=409, detail="Bu e-posta ile kayıtlı bir müşteri zaten var")
+    return Musteri(id=musteri_id, **yeni.model_dump())
 
 
 def kayitlari_listele() -> list[Musteri]:
-    return musteriler
+    with database.baglanti() as conn:
+        satirlar = conn.execute("SELECT * FROM musteriler ORDER BY id").fetchall()
+    return [_satirdan_musteri(satir) for satir in satirlar]
 
 
 def id_ile_getir(musteri_id: int) -> Musteri | None:
-    for musteri in musteriler:
-        if musteri.id == musteri_id:
-            return musteri
-    return None
+    with database.baglanti() as conn:
+        satir = conn.execute("SELECT * FROM musteriler WHERE id = ?", (musteri_id,)).fetchone()
+    return _satirdan_musteri(satir) if satir is not None else None
 
 
 def eposta_ile_getir(eposta: str) -> Musteri | None:
-    for musteri in musteriler:
-        if musteri.eposta.lower() == eposta.lower():
-            return musteri
-    return None
+    # Tabloda e-posta büyük/küçük harfe duyarsız karşılaştırılır
+    with database.baglanti() as conn:
+        satir = conn.execute("SELECT * FROM musteriler WHERE eposta = ?", (eposta,)).fetchone()
+    return _satirdan_musteri(satir) if satir is not None else None
 
 
 def kayit_guncelle(musteri_id: int, yeni: MusteriOlustur) -> Musteri:
     # Id değişmez, sadece diğer alanlar güncellenir
-    guncel = Musteri(id=musteri_id, **yeni.model_dump())
-    for sira, musteri in enumerate(musteriler):
-        if musteri.id == musteri_id:
-            musteriler[sira] = guncel
-    return guncel
+    with database.baglanti() as conn:
+        conn.execute(
+            "UPDATE musteriler SET ad = ?, telefon = ?, eposta = ?, adres = ? WHERE id = ?",
+            (yeni.ad, yeni.telefon, yeni.eposta, yeni.adres, musteri_id),
+        )
+    return Musteri(id=musteri_id, **yeni.model_dump())
 
 
 def kayit_sil(musteri_id: int) -> None:
-    for sira, musteri in enumerate(musteriler):
-        if musteri.id == musteri_id:
-            del musteriler[sira]
-            return
+    with database.baglanti() as conn:
+        conn.execute("DELETE FROM musteriler WHERE id = ?", (musteri_id,))
 
 
 def sifirla():
-    """Testlerde listeyi ve id sayacını başa almak için."""
-    global sonraki_id
-    musteriler.clear()
-    sonraki_id = 1
+    """Testlerde müşterileri silip id sayacını başa almak için."""
+    with database.baglanti() as conn:
+        conn.execute("DELETE FROM musteriler")
+        conn.execute("DELETE FROM sqlite_sequence WHERE name = 'musteriler'")
 
 
 # --- Endpoint'ler ---

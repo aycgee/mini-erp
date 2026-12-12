@@ -1,7 +1,8 @@
+import pytest
 from fastapi.testclient import TestClient
 
+from app import database
 from app.main import app
-from app.routers import musteri
 
 client = TestClient(app)
 
@@ -19,9 +20,11 @@ DIGER_MUSTERI = {
 }
 
 
-def setup_function():
-    # Her testten önce müşteri listesini ve id sayacını sıfırla, testler birbirini etkilemesin
-    musteri.sifirla()
+@pytest.fixture(autouse=True)
+def gecici_veritabani(tmp_path, monkeypatch):
+    # Her test boş ve geçici bir veritabanı kullanır, gerçek veriye dokunmaz
+    monkeypatch.setattr(database, "DB_YOLU", tmp_path / "test.db")
+    database.tablolari_olustur()
 
 
 def test_musteri_ekle():
@@ -58,6 +61,8 @@ def test_musteri_guncelle():
     assert cevap.status_code == 200
     assert cevap.json()["id"] == 1
     assert cevap.json()["ad"] == "Ayşe Kaya"
+    # Güncelleme veritabanına gerçekten yazılmış olmalı
+    assert client.get("/musteriler/1").json()["ad"] == "Ayşe Kaya"
 
 
 def test_olmayan_musteri_guncellenirse_404():
@@ -88,6 +93,12 @@ def test_olmayan_musteri_silinirse_404():
 def test_ayni_eposta_ile_ikinci_musteri_reddedilir():
     client.post("/musteriler/", json=ORNEK_MUSTERI)
     cevap = client.post("/musteriler/", json={**DIGER_MUSTERI, "eposta": "ayse@mail.com"})
+    assert cevap.status_code == 409
+
+
+def test_eposta_buyuk_kucuk_harf_farki_yok_sayilir():
+    client.post("/musteriler/", json=ORNEK_MUSTERI)
+    cevap = client.post("/musteriler/", json={**DIGER_MUSTERI, "eposta": "AYSE@mail.com"})
     assert cevap.status_code == 409
 
 

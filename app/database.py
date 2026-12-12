@@ -26,6 +26,14 @@ def tablolari_olustur():
                 stok_adedi INTEGER NOT NULL
             )
         """)
-
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS musteriler (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                ad TEXT NOT NULL,
+                telefon TEXT NOT NULL,
+                eposta TEXT NOT NULL UNIQUE COLLATE NOCASE,
+                adres TEXT NOT NULL DEFAULT ''
+            )
+        """)
 
 tablolari_olustur()
