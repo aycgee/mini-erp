@@ -45,6 +45,7 @@ Yapay zekanın önerdiği kodlar çalıştırılıp testlerle doğrulandı, anla
 | `test_arayuz.py` | Arayüz ve raporlama sayfaları | 14 |
 | **Toplam** | | **49** |
 
+Ayrıntılar için [test stratejisi](docs/test-strategy.md).
 **SonarQube:** Henüz taranmadı, sonuç buraya eklenecek.
 
 Testleri çalıştırmak için (sanal ortam açıkken):
@@ -118,5 +119,6 @@ Endpoint'ler `http://127.0.0.1:8000/docs` adresinden denenebilir.
 - Tedarikçi ve sipariş modülleri
 - SonarQube kalite raporu
 - Chatbot ile doğal dille sorgulama
+- Uygulamanın ekran görüntüleri
 
 Çalışma kurallarımız (branch isimleri, commit mesajları) için [CONTRIBUTING.md](CONTRIBUTING.md) dosyasına bakabilirsiniz.
