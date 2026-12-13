@@ -56,9 +56,25 @@ def id_ile_getir(siparis_id: int) -> Siparis | None:
 
 
 def durumu_degistir(siparis_id: int, yeni_durum: SiparisDurumu) -> Siparis | None:
+    # Durum değişikliği ve stok iadesi aynı veritabanı işleminde yapılır
     with database.baglanti() as conn:
-        conn.execute("UPDATE siparisler SET durum = ? WHERE id = ?", (yeni_durum, siparis_id))
-    return id_ile_getir(siparis_id)
+        sonuc = conn.execute(
+            "UPDATE siparisler SET durum = ? WHERE id = ? AND durum != 'iptal'",
+            (yeni_durum, siparis_id),
+        )
+        if sonuc.rowcount and yeni_durum == "iptal":
+            conn.execute(
+                "UPDATE urunler SET stok_adedi = stok_adedi + "
+                "(SELECT adet FROM siparisler WHERE id = ?) "
+                "WHERE id = (SELECT urun_id FROM siparisler WHERE id = ?)",
+                (siparis_id, siparis_id),
+            )
+
+    siparis = id_ile_getir(siparis_id)
+    # İptal edilmiş sipariş yeniden açılamaz; tekrar iptal etmek stoğu değiştirmez
+    if siparis is not None and siparis.durum == "iptal" and yeni_durum != "iptal":
+        raise HTTPException(status_code=400, detail="İptal edilmiş sipariş güncellenemez")
+    return siparis
 
 
 def _bul_veya_404(siparis: Siparis | None) -> Siparis:
