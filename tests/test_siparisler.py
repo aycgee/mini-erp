@@ -191,3 +191,26 @@ def test_siparis_iptal_et():
 def test_olmayan_siparis_iptal_404():
     cevap = client.delete("/siparisler/999")
     assert cevap.status_code == 404
+
+
+@pytest.mark.parametrize("yontem", ["put", "delete"])
+def test_iptal_stogu_bir_kez_iade_eder(yontem):
+    _siparis_olustur()
+
+    for _ in range(2):
+        if yontem == "put":
+            cevap = client.put("/siparisler/1", json={"durum": "iptal"})
+        else:
+            cevap = client.delete("/siparisler/1")
+        assert cevap.status_code == 200
+
+    assert client.get("/urunler/1").json()["stok_adedi"] == 10
+
+
+def test_iptal_edilmis_siparis_yeniden_acilamaz():
+    _siparis_olustur()
+    client.delete("/siparisler/1")
+
+    cevap = client.put("/siparisler/1", json={"durum": "onaylandı"})
+    assert cevap.status_code == 400
+    assert client.get("/siparisler/1").json()["durum"] == "iptal"
