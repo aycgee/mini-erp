@@ -2,76 +2,94 @@ from datetime import datetime
 
 from fastapi import APIRouter, HTTPException
 
-from app.models.siparis import (
-    Siparis,
-    SiparisDurumGuncelle,
-    SiparisDurumu,
-    SiparisOlustur,
-)
+from app import database
+from app.models.siparis import Siparis, SiparisDurumGuncelle, SiparisDurumu, SiparisOlustur
+from app.routers import musteri
+from app.routers.urunler import stok_dus
 
 router = APIRouter(prefix="/siparisler", tags=["Siparişler"])
 
-# Veritabanı gelene kadar siparişleri geçici olarak bellekte tutuyoruz
-siparisler: list[Siparis] = []
+
+# --- Veri erişim fonksiyonları ---
+# Siparişler SQLite'ta tutulur. Endpoint'ler sadece bu fonksiyonları çağırır.
 
 
-# Veri erişim fonksiyonları: veritabanına geçildiğinde yalnızca bu katman güncellenecek
-def siparis_kaydet(yeni: SiparisOlustur) -> Siparis:
-    siparis = Siparis(
-        id=len(siparisler) + 1,
-        durum="beklemede",
-        tarih=datetime.now(),
-        **yeni.model_dump(),
+def _satirdan_siparis(satir) -> Siparis:
+    return Siparis(**dict(satir))
+
+
+def kayit_ekle(yeni: SiparisOlustur) -> Siparis:
+    if musteri.id_ile_getir(yeni.musteri_id) is None:
+        raise HTTPException(status_code=404, detail="Müşteri bulunamadı")
+
+    tarih = datetime.now().isoformat()
+    durum = "beklemede"
+
+    with database.baglanti() as conn:
+        stok_dus(conn, yeni.urun_id, yeni.adet)
+        imlec = conn.execute(
+            "INSERT INTO siparisler (musteri_id, urun_id, adet, durum, tarih) VALUES (?, ?, ?, ?, ?)",
+            (yeni.musteri_id, yeni.urun_id, yeni.adet, durum, tarih),
+        )
+        siparis_id = imlec.lastrowid
+
+    return Siparis(
+        id=siparis_id,
+        musteri_id=yeni.musteri_id,
+        urun_id=yeni.urun_id,
+        adet=yeni.adet,
+        durum=durum,
+        tarih=tarih,
     )
-    siparisler.append(siparis)
-    return siparis
 
 
-def siparisleri_getir() -> list[Siparis]:
-    return siparisler
+def kayitlari_listele() -> list[Siparis]:
+    with database.baglanti() as conn:
+        satirlar = conn.execute("SELECT * FROM siparisler ORDER BY id").fetchall()
+    return [_satirdan_siparis(satir) for satir in satirlar]
 
 
-def siparis_id_ile_getir(siparis_id: int) -> Siparis | None:
-    for siparis in siparisler:
-        if siparis.id == siparis_id:
-            return siparis
-    return None
+def id_ile_getir(siparis_id: int) -> Siparis | None:
+    with database.baglanti() as conn:
+        satir = conn.execute("SELECT * FROM siparisler WHERE id = ?", (siparis_id,)).fetchone()
+    return _satirdan_siparis(satir) if satir is not None else None
 
 
-def siparis_durumunu_degistir(siparis_id: int, yeni_durum: SiparisDurumu) -> Siparis | None:
-    siparis = siparis_id_ile_getir(siparis_id)
-    if siparis is None:
-        return None
-    siparis.durum = yeni_durum
-    return siparis
+def durumu_degistir(siparis_id: int, yeni_durum: SiparisDurumu) -> Siparis | None:
+    with database.baglanti() as conn:
+        conn.execute("UPDATE siparisler SET durum = ? WHERE id = ?", (yeni_durum, siparis_id))
+    return id_ile_getir(siparis_id)
 
 
-def _siparis_bul_veya_404(siparis: Siparis | None) -> Siparis:
+def _bul_veya_404(siparis: Siparis | None) -> Siparis:
     if siparis is None:
         raise HTTPException(status_code=404, detail="Sipariş bulunamadı")
     return siparis
 
 
+# --- Endpoint'ler ---
+
+
 @router.post("/", response_model=Siparis, status_code=201)
 def siparis_olustur(yeni: SiparisOlustur):
-    return siparis_kaydet(yeni)
+    return kayit_ekle(yeni)
 
 
 @router.get("/", response_model=list[Siparis])
 def siparisleri_listele():
-    return siparisleri_getir()
+    return kayitlari_listele()
 
 
-@router.get("/{id}", response_model=Siparis)
-def siparis_getir(id: int):
-    return _siparis_bul_veya_404(siparis_id_ile_getir(id))
+@router.get("/{siparis_id}", response_model=Siparis)
+def siparis_getir(siparis_id: int):
+    return _bul_veya_404(id_ile_getir(siparis_id))
 
 
-@router.put("/{id}", response_model=Siparis)
-def siparis_durum_guncelle(id: int, guncelleme: SiparisDurumGuncelle):
-    return _siparis_bul_veya_404(siparis_durumunu_degistir(id, guncelleme.durum))
+@router.put("/{siparis_id}", response_model=Siparis)
+def siparis_durum_guncelle(siparis_id: int, guncelleme: SiparisDurumGuncelle):
+    return _bul_veya_404(durumu_degistir(siparis_id, guncelleme.durum))
 
 
-@router.delete("/{id}", response_model=Siparis)
-def siparis_iptal_et(id: int):
-    return _siparis_bul_veya_404(siparis_durumunu_degistir(id, "iptal"))
+@router.delete("/{siparis_id}", response_model=Siparis)
+def siparis_iptal_et(siparis_id: int):
+    return _bul_veya_404(durumu_degistir(siparis_id, "iptal"))
