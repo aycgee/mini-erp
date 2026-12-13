@@ -36,6 +36,16 @@ SonarQube kalite testi ve chatbot entegrasyonu ekip içinde ayrıca paylaştır�
 
 Yapay zekanın önerdiği kodlar çalıştırılıp testlerle doğrulandı, anlaşılmayan yerler sorularak öğrenildi.
 
+## Sipariş işlemleri
+
+- `POST /siparisler/` ile yeni sipariş oluşturulur (`musteri_id`, `urun_id`, `adet`). Durum varsayılan olarak `"beklemede"` atanır.
+- `GET /siparisler/` ile tüm siparişler listelenir.
+- `GET /siparisler/{id}` ile tek sipariş getirilir. Olmayan id için `404` döner.
+- `PUT /siparisler/{id}` ile sipariş durumu güncellenir (`"beklemede"`, `"onaylandı"`, `"iptal"`).
+- `DELETE /siparisler/{id}` ile sipariş iptal edilir (durumu `"iptal"` yapılır).
+
+Siparişler de şimdilik bellekte duruyor. Veritabanına geçilirken sadece `app/routers/siparis.py` içindeki veri erişim fonksiyonları (`siparis_kaydet`, `siparisleri_getir`, `siparis_id_ile_getir`, `siparis_durumunu_degistir`) değişecek.
+
 ## Testler ve kalite
 
 | Test dosyası | Kapsam | Test sayısı |
