@@ -3,7 +3,7 @@ from datetime import datetime
 from fastapi import APIRouter, HTTPException
 
 from app import database
-from app.models.siparis import Siparis, SiparisOlustur
+from app.models.siparis import Siparis, SiparisDurumGuncelle, SiparisDurumu, SiparisOlustur
 from app.routers import musteri
 from app.routers.urunler import stok_dus
 
@@ -55,6 +55,18 @@ def id_ile_getir(siparis_id: int) -> Siparis | None:
     return _satirdan_siparis(satir) if satir is not None else None
 
 
+def durumu_degistir(siparis_id: int, yeni_durum: SiparisDurumu) -> Siparis | None:
+    with database.baglanti() as conn:
+        conn.execute("UPDATE siparisler SET durum = ? WHERE id = ?", (yeni_durum, siparis_id))
+    return id_ile_getir(siparis_id)
+
+
+def _bul_veya_404(siparis: Siparis | None) -> Siparis:
+    if siparis is None:
+        raise HTTPException(status_code=404, detail="Sipariş bulunamadı")
+    return siparis
+
+
 # --- Endpoint'ler ---
 
 
@@ -70,7 +82,14 @@ def siparisleri_listele():
 
 @router.get("/{siparis_id}", response_model=Siparis)
 def siparis_getir(siparis_id: int):
-    siparis = id_ile_getir(siparis_id)
-    if siparis is None:
-        raise HTTPException(status_code=404, detail="Sipariş bulunamadı")
-    return siparis
+    return _bul_veya_404(id_ile_getir(siparis_id))
+
+
+@router.put("/{siparis_id}", response_model=Siparis)
+def siparis_durum_guncelle(siparis_id: int, guncelleme: SiparisDurumGuncelle):
+    return _bul_veya_404(durumu_degistir(siparis_id, guncelleme.durum))
+
+
+@router.delete("/{siparis_id}", response_model=Siparis)
+def siparis_iptal_et(siparis_id: int):
+    return _bul_veya_404(durumu_degistir(siparis_id, "iptal"))

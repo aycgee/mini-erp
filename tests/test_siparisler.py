@@ -153,3 +153,41 @@ def test_siparis_hatasinda_stok_geri_alinir():
         )
 
     assert client.get(f"/urunler/{urun_id}").json()["stok_adedi"] == 10
+
+
+def _siparis_olustur() -> None:
+    cevap = client.post(
+        "/siparisler/",
+        json={"musteri_id": _musteri_olustur(), "urun_id": _urun_olustur(), "adet": 3},
+    )
+    assert cevap.status_code == 201
+
+
+def test_siparis_durum_guncelle():
+    _siparis_olustur()
+    cevap = client.put("/siparisler/1", json={"durum": "onaylandı"})
+    assert cevap.status_code == 200
+    assert cevap.json()["durum"] == "onaylandı"
+
+
+def test_gecersiz_durum_reddedilir():
+    _siparis_olustur()
+    cevap = client.put("/siparisler/1", json={"durum": "kargoda"})
+    assert cevap.status_code == 422
+
+
+def test_olmayan_siparis_guncelle_404():
+    cevap = client.put("/siparisler/999", json={"durum": "onaylandı"})
+    assert cevap.status_code == 404
+
+
+def test_siparis_iptal_et():
+    _siparis_olustur()
+    cevap = client.delete("/siparisler/1")
+    assert cevap.status_code == 200
+    assert cevap.json()["durum"] == "iptal"
+
+
+def test_olmayan_siparis_iptal_404():
+    cevap = client.delete("/siparisler/999")
+    assert cevap.status_code == 404
