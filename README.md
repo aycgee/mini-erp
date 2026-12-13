@@ -14,7 +14,7 @@ Amacımız küçük bir işletmenin temel kayıtlarını sade bir uygulamada top
 |---|---|---|
 | Aycan Genç | Proje altyapısı (iskelet, veritabanı, CI) ve stok modülü | Tamamlandı |
 | Beyza Özen | Müşteri modülü | Tamamlandı |
-| Sude Akgün | Sipariş modülü | Hazırlanıyor |
+| Sude Akgün | Sipariş modülü | Tamamlandı |
 | Selin Damla Akarca | Arayüz ve raporlama | Tamamlandı |
 | Neslihan Şahan | Tedarikçi modülü | Hazırlanıyor |
 
@@ -33,6 +33,7 @@ SonarQube kalite testi ve chatbot entegrasyonu ekip içinde ayrıca paylaştır�
 | Kod inceleme ve hata ayıklama | Claude, GitHub Copilot |
 | README düzenleme | Claude |
 | Arayüz ve raporlama | Gemini, Claude, GitHub Copilot |
+| Sipariş modülü ve testleri | Gemini |
 
 Yapay zekanın önerdiği kodlar çalıştırılıp testlerle doğrulandı, anlaşılmayan yerler sorularak öğrenildi.
 
@@ -43,7 +44,8 @@ Yapay zekanın önerdiği kodlar çalıştırılıp testlerle doğrulandı, anla
 | `test_urunler.py` | Ürün ve stok işlemleri | 14 |
 | `test_musteri.py`, `test_musteri_dogrulama.py` | Müşteri işlemleri ve doğrulama | 23 |
 | `test_arayuz.py` | Arayüz ve raporlama sayfaları | 14 |
-| **Toplam** | | **51** |
+| `test_siparisler.py` | Sipariş işlemleri ve stok düşümü | 9 |
+| **Toplam** | | **60** |
 
 Ayrıntılar için [test stratejisi](docs/test-strategy.md).
 **SonarQube:** Henüz taranmadı, sonuç buraya eklenecek.
@@ -94,6 +96,16 @@ Ayar dosyası: `.github/workflows/test.yml`
 
 Müşteriler SQLite'ta tutuluyor. Aynı e-postanın tekrar eklenmesini veritabanındaki `UNIQUE` kısıtı da engelliyor, silinen id'nin tekrar kullanılmaması `AUTOINCREMENT` ile sağlanıyor. Veri erişimi `app/routers/musteri.py` içindeki fonksiyonlarda (`kayit_ekle`, `kayitlari_listele`, `id_ile_getir` gibi) toplanmıştır, endpoint'ler bunları çağırır.
 
+### Sipariş
+
+| İstek | Ne yapar |
+|---|---|
+| `POST /siparisler/` | Sipariş oluşturur (`musteri_id`, `urun_id`, `adet`). Müşteri veya ürün yoksa `404`, stok yetersizse `400` döner; `stok_dus` ve sipariş kaydı aynı veritabanı işleminde çalışır |
+| `GET /siparisler/` | Siparişleri listeler |
+| `GET /siparisler/{siparis_id}` | Tek sipariş getirir, yoksa `404` |
+
+Siparişler SQLite'ta tutuluyor. Sipariş oluşturulurken müşteri varlığı `app/routers/musteri.py` üzerinden kontrol edilir ve stok düşümü `app/routers/urunler.py` içindeki `stok_dus` fonksiyonuyla aynı `baglanti()` bloğunda yapılır.
+
 ### Arayüz
 
 FastAPI ve Jinja2 ile hazırlanan ERP arayüzüne `http://127.0.0.1:8000/arayuz/` adresinden ulaşılabilir.
@@ -116,7 +128,7 @@ Endpoint'ler `http://127.0.0.1:8000/docs` adresinden denenebilir.
 
 ## Sırada ne var
 
-- Tedarikçi ve sipariş modülleri
+- Tedarikçi modülü
 - SonarQube kalite raporu
 - Chatbot ile doğal dille sorgulama
 - Uygulamanın ekran görüntüleri
