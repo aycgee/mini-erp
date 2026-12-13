@@ -35,5 +35,15 @@ def tablolari_olustur():
                 adres TEXT NOT NULL DEFAULT ''
             )
         """)
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS siparisler (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                musteri_id INTEGER NOT NULL,
+                urun_id INTEGER NOT NULL,
+                adet INTEGER NOT NULL,
+                durum TEXT NOT NULL DEFAULT 'beklemede',
+                tarih TEXT NOT NULL
+            )
+        """)
 
 tablolari_olustur()
