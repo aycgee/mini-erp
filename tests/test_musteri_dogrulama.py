@@ -56,3 +56,15 @@ def test_guncellemede_gecersiz_eposta_reddedilir():
 def test_gecerli_10_haneli_telefon_kabul_edilir():
     cevap = client.post("/musteriler/", json={**GECERLI_MUSTERI, "telefon": "5551234567"})
     assert cevap.status_code == 201
+
+
+def test_sadece_bosluktan_olusan_ad_reddedilir():
+    cevap = client.post("/musteriler/", json={**GECERLI_MUSTERI, "ad": "   "})
+    assert cevap.status_code == 422
+    assert client.get("/musteriler/").json() == []
+
+
+def test_ad_basindaki_ve_sonundaki_bosluklar_silinir():
+    cevap = client.post("/musteriler/", json={**GECERLI_MUSTERI, "ad": "  Ayşe Yılmaz  "})
+    assert cevap.status_code == 201
+    assert cevap.json()["ad"] == "Ayşe Yılmaz"

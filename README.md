@@ -41,9 +41,9 @@ Yapay zekanın önerdiği kodlar çalıştırılıp testlerle doğrulandı, anla
 | Test dosyası | Kapsam | Test sayısı |
 |---|---|---|
 | `test_urunler.py` | Ürün ve stok işlemleri | 14 |
-| `test_musteri.py`, `test_musteri_dogrulama.py` | Müşteri işlemleri ve doğrulama | 21 |
+| `test_musteri.py`, `test_musteri_dogrulama.py` | Müşteri işlemleri ve doğrulama | 23 |
 | `test_arayuz.py` | Arayüz ve raporlama sayfaları | 14 |
-| **Toplam** | | **49** |
+| **Toplam** | | **51** |
 
 Ayrıntılar için [test stratejisi](docs/test-strategy.md).
 **SonarQube:** Henüz taranmadı, sonuç buraya eklenecek.
