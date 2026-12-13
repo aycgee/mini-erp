@@ -37,16 +37,6 @@ SonarQube kalite testi ve chatbot entegrasyonu ekip içinde ayrıca paylaştır�
 
 Yapay zekanın önerdiği kodlar çalıştırılıp testlerle doğrulandı, anlaşılmayan yerler sorularak öğrenildi.
 
-## Sipariş işlemleri
-
-- `POST /siparisler/` ile yeni sipariş oluşturulur (`musteri_id`, `urun_id`, `adet`). Durum varsayılan olarak `"beklemede"` atanır.
-- `GET /siparisler/` ile tüm siparişler listelenir.
-- `GET /siparisler/{id}` ile tek sipariş getirilir. Olmayan id için `404` döner.
-- `PUT /siparisler/{id}` ile sipariş durumu güncellenir (`"beklemede"`, `"onaylandı"`, `"iptal"`).
-- `DELETE /siparisler/{id}` ile sipariş iptal edilir (durumu `"iptal"` yapılır).
-
-Siparişler de şimdilik bellekte duruyor. Veritabanına geçilirken sadece `app/routers/siparis.py` içindeki veri erişim fonksiyonları (`siparis_kaydet`, `siparisleri_getir`, `siparis_id_ile_getir`, `siparis_durumunu_degistir`) değişecek.
-
 ## Testler ve kalite
 
 | Test dosyası | Kapsam | Test sayısı |
@@ -54,8 +44,8 @@ Siparişler de şimdilik bellekte duruyor. Veritabanına geçilirken sadece `app
 | `test_urunler.py` | Ürün ve stok işlemleri | 14 |
 | `test_musteri.py`, `test_musteri_dogrulama.py` | Müşteri işlemleri ve doğrulama | 23 |
 | `test_arayuz.py` | Arayüz ve raporlama sayfaları | 14 |
-| `test_siparisler.py` | Sipariş işlemleri ve stok düşümü | 9 |
-| **Toplam** | | **60** |
+| `test_siparisler.py` | Sipariş işlemleri ve stok düşümü | 17 |
+| **Toplam** | | **68** |
 
 Ayrıntılar için [test stratejisi](docs/test-strategy.md).
 **SonarQube:** Henüz taranmadı, sonuç buraya eklenecek.
@@ -113,6 +103,8 @@ Müşteriler SQLite'ta tutuluyor. Aynı e-postanın tekrar eklenmesini veritaban
 | `POST /siparisler/` | Sipariş oluşturur (`musteri_id`, `urun_id`, `adet`). Müşteri veya ürün yoksa `404`, stok yetersizse `400` döner; `stok_dus` ve sipariş kaydı aynı veritabanı işleminde çalışır |
 | `GET /siparisler/` | Siparişleri listeler |
 | `GET /siparisler/{siparis_id}` | Tek sipariş getirir, yoksa `404` |
+| `PUT /siparisler/{siparis_id}` | Durumu günceller (`beklemede`, `onaylandı`, `iptal`). İptal edilmiş sipariş değiştirilemez, `400` döner |
+| `DELETE /siparisler/{siparis_id}` | Siparişi iptal eder (kayıt silinmez), ürün stoğunu geri ekler |
 
 Siparişler SQLite'ta tutuluyor. Sipariş oluşturulurken müşteri varlığı `app/routers/musteri.py` üzerinden kontrol edilir ve stok düşümü `app/routers/urunler.py` içindeki `stok_dus` fonksiyonuyla aynı `baglanti()` bloğunda yapılır.
 
