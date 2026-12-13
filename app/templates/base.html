@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ baslik }} | MiniERP</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #f1f5f9;
+            --bg-card: #ffffff;
+            --bg-sidebar: #0f172a;
+            --bg-sidebar-hover: #1e293b;
+            --border-color: #e2e8f0;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --success-bg: #dcfce7;
+            --success-text: #166534;
+            --warning-bg: #fef3c7;
+            --warning-text: #92400e;
+            --danger-bg: #fee2e2;
+            --danger-text: #991b1b;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            background: var(--bg-main);
+            color: var(--text-main);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            display: flex;
+            min-height: 100vh;
+        }
+        .sidebar {
+            width: 256px;
+            background: var(--bg-sidebar);
+            color: #f8fafc;
+            display: flex;
+            flex-direction: column;
+            padding: 24px 16px;
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            z-index: 20;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0 10px 22px;
+            border-bottom: 1px solid #1e293b;
+            text-decoration: none;
+            color: #ffffff;
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+        .brand-ikon {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: 700;
+        }
+        .brand span { color: #60a5fa; }
+        .menu-baslik {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #64748b;
+            margin: 22px 10px 8px;
+        }
+        .nav-liste {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .nav-link {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 12px;
+            border-radius: 8px;
+            color: #cbd5e1;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: background 0.15s, color 0.15s;
+        }
+        .nav-link:hover {
+            background: var(--bg-sidebar-hover);
+            color: #ffffff;
+        }
+        .nav-link.aktif {
+            background: var(--primary);
+            color: #ffffff;
+            font-weight: 600;
+        }
+        .nav-sol {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .nav-link svg {
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+        }
+        .nav-pasif {
+            opacity: 0.65;
+            cursor: default;
+        }
+        .etiket-yakinda {
+            font-size: 10px;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: #1e293b;
+            color: #94a3b8;
+            border: 1px solid #334155;
+        }
+        .sidebar-alt {
+            margin-top: auto;
+            padding: 12px;
+            border-radius: 10px;
+            background: #1e293b;
+            font-size: 12px;
+            color: #94a3b8;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .durum-nokta {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #22c55e;
+            box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
+        }
+        .ana-alan {
+            margin-left: 256px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+        .ust-serit {
+            height: 64px;
+            background: #ffffff;
+            border-bottom: 1px solid var(--border-color);
+            padding: 0 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        .breadcrumb {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+        .breadcrumb strong {
+            color: var(--text-main);
+            font-weight: 600;
+        }
+        .icerik-kapsayici {
+            width: 100%;
+            max-width: 1200px;
+            margin: 28px auto;
+            padding: 0 32px;
+        }
+        .sayfa-ust {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 22px;
+            flex-wrap: wrap;
+        }
+        h1 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+        .alt-aciklama {
+            margin: 4px 0 0;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+        .btn-birincil {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 16px;
+            border-radius: 8px;
+            background: var(--primary);
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+        .btn-birincil:hover { background: var(--primary-hover); }
+        .btn-ikincil {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 9px 15px;
+            border-radius: 8px;
+            background: #ffffff;
+            color: #334155;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            border: 1px solid #cbd5e1;
+            cursor: pointer;
+        }
+        .btn-ikincil:hover { background: #f8fafc; }
+        .kart {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 13px 14px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 14px;
+        }
+        th {
+            background: #f8fafc;
+            color: #475569;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+        tbody tr:hover { background: #f8fafc; }
+        .sayi-sutun {
+            font-variant-numeric: tabular-nums;
+        }
+        .rozet {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .rozet-yesil { background: var(--success-bg); color: var(--success-text); }
+        .rozet-turuncu { background: var(--warning-bg); color: var(--warning-text); }
+        .rozet-kirmizi { background: var(--danger-bg); color: var(--danger-text); }
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 24px;
+            background: #0f172a;
+            color: #ffffff;
+            padding: 13px 18px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.18);
+            border-left: 4px solid #22c55e;
+            z-index: 50;
+            transition: opacity 0.3s ease;
+        }
+        @media (max-width: 860px) {
+            body { flex-direction: column; }
+            .sidebar {
+                position: static;
+                width: 100%;
+                padding: 14px 16px;
+            }
+            .nav-liste { flex-direction: row; flex-wrap: wrap; }
+            .menu-baslik, .sidebar-alt { display: none; }
+            .ana-alan { margin-left: 0; }
+            .icerik-kapsayici { padding: 0 16px; }
+        }
+        @media print {
+            .sidebar, .ust-serit, .yazdir-gizle, .toast { display: none !important; }
+            .ana-alan { margin-left: 0 !important; }
+            body { background: #ffffff; }
+            .kart { box-shadow: none; border: 1px solid #cbd5e1; }
+        }
+    </style>
+    {% block ekstra_stil %}{% endblock %}
+</head>
+<body>
+    <aside class="sidebar">
+        <a href="/arayuz/" class="brand">
+            <div class="brand-ikon">M</div>
+            <div>Mini<span>ERP</span></div>
+        </a>
+
+        <div class="menu-baslik">Yönetim Paneli</div>
+        <nav class="nav-liste">
+            <a href="/arayuz/" class="nav-link {% if aktif_sayfa == 'ana_sayfa' %}aktif{% endif %}">
+                <span class="nav-sol">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+                    Ana Sayfa
+                </span>
+            </a>
+            <a href="/arayuz/urunler" class="nav-link {% if aktif_sayfa == 'urunler' %}aktif{% endif %}">
+                <span class="nav-sol">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+                    Ürünler
+                </span>
+            </a>
+            <a href="/arayuz/musteriler" class="nav-link {% if aktif_sayfa == 'musteriler' %}aktif{% endif %}">
+                <span class="nav-sol">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    Müşteriler
+                </span>
+            </a>
+            <a href="/arayuz/rapor" class="nav-link {% if aktif_sayfa == 'rapor' %}aktif{% endif %}">
+                <span class="nav-sol">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                    Rapor
+                </span>
+            </a>
+        </nav>
+
+        <div class="menu-baslik">Yakında</div>
+        <div class="nav-liste">
+            <div class="nav-link nav-pasif">
+                <span class="nav-sol">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                    Siparişler
+                </span>
+                <span class="etiket-yakinda">Hazırlanıyor</span>
+            </div>
+        </div>
+
+        <div class="sidebar-alt">
+            <span class="durum-nokta"></span>
+            <span>Veritabanı ve API Bağlı</span>
+        </div>
+    </aside>
+
+    <div class="ana-alan">
+        <header class="ust-serit">
+            <div class="breadcrumb">Mini ERP / <strong>{{ baslik }}</strong></div>
+            <div style="font-size: 12px; color: #64748b;">Kurumsal Kaynak Planlama v1.0</div>
+        </header>
+
+        <main class="icerik-kapsayici">
+            {% block icerik %}{% endblock %}
+        </main>
+    </div>
+
+    {% if eklendi %}
+    <div id="bildirim-toast" class="toast">
+        <span>Kayıt başarıyla sisteme eklendi.</span>
+    </div>
+    <script>
+        setTimeout(function () {
+            var toast = document.getElementById("bildirim-toast");
+            if (toast) {
+                toast.style.opacity = "0";
+                setTimeout(function () { toast.remove(); }, 300);
+            }
+        }, 3200);
+    </script>
+    {% endif %}
+
+    {% block ekstra_script %}{% endblock %}
+</body>
+</html>
