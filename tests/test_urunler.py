@@ -1,14 +1,20 @@
+from fastapi import HTTPException
+from app.routers.urunler import stok_dus
+
+import pytest
 from fastapi.testclient import TestClient
 
+from app import database
 from app.main import app
-from app.routers import urunler
 
 client = TestClient(app)
 
 
-def setup_function():
-    # Her testten önce ürün listesini boşalt, testler birbirini etkilemesin
-    urunler.urunler.clear()
+@pytest.fixture(autouse=True)
+def gecici_veritabani(tmp_path, monkeypatch):
+    # Her test boş ve geçici bir veritabanı kullanır, gerçek veriye dokunmaz
+    monkeypatch.setattr(database, "DB_YOLU", tmp_path / "test.db")
+    database.tablolari_olustur()
 
 
 def test_urun_ekle():
@@ -64,3 +70,42 @@ def test_silince_id_cakismaz():
     client.delete("/urunler/1")
     yeni = client.post("/urunler/", json={"ad": "C", "fiyat": 1, "stok_adedi": 1})
     assert yeni.json()["id"] == 3
+
+
+
+def test_stok_dus():
+    client.post("/urunler/", json={"ad": "Kalem", "fiyat": 5, "stok_adedi": 10})
+    with database.baglanti() as conn:
+        stok_dus(conn, 1, 3)
+    assert client.get("/urunler/1").json()["stok_adedi"] == 7
+
+
+def test_yetersiz_stok_reddedilir():
+    client.post("/urunler/", json={"ad": "Kalem", "fiyat": 5, "stok_adedi": 10})
+    with pytest.raises(HTTPException):
+        with database.baglanti() as conn:
+            stok_dus(conn, 1, 11)
+    assert client.get("/urunler/1").json()["stok_adedi"] == 10
+
+
+
+def test_stok_girisi_ve_cikisi():
+    client.post("/urunler/", json={"ad": "Kalem", "fiyat": 5, "stok_adedi": 10})
+    assert client.post("/urunler/1/stok", json={"miktar": 5}).json()["stok_adedi"] == 15
+    assert client.post("/urunler/1/stok", json={"miktar": -3}).json()["stok_adedi"] == 12
+
+
+def test_olmayan_urune_stok_girilemez():
+    assert client.post("/urunler/999/stok", json={"miktar": 5}).status_code == 404
+
+
+def test_dusuk_stok_listesi():
+    client.post("/urunler/", json={"ad": "A", "fiyat": 1, "stok_adedi": 2})
+    client.post("/urunler/", json={"ad": "B", "fiyat": 1, "stok_adedi": 50})
+    cevap = client.get("/urunler/dusuk-stok")
+    assert [u["ad"] for u in cevap.json()] == ["A"]
+
+
+def test_bos_urun_adi_reddedilir():
+    cevap = client.post("/urunler/", json={"ad": "   ", "fiyat": 5})
+    assert cevap.status_code == 422
