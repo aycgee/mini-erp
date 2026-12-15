@@ -1,4 +1,6 @@
-from fastapi import APIRouter
+import sqlite3
+
+from fastapi import APIRouter, HTTPException
 
 from app import database
 from app.models.tedarikci import Tedarikci, TedarikciOlustur
@@ -15,12 +17,15 @@ def _satirdan_tedarikci(satir) -> Tedarikci:
 
 
 def kayit_ekle(yeni: TedarikciOlustur) -> Tedarikci:
-    with database.baglanti() as conn:
-        imlec = conn.execute(
-            "INSERT INTO tedarikciler (ad, telefon, eposta, adres) VALUES (?, ?, ?, ?)",
-            (yeni.ad, yeni.telefon, yeni.eposta, yeni.adres),
-        )
-        tedarikci_id = imlec.lastrowid
+    try:
+        with database.baglanti() as conn:
+            imlec = conn.execute(
+                "INSERT INTO tedarikciler (ad, telefon, eposta, adres) VALUES (?, ?, ?, ?)",
+                (yeni.ad, yeni.telefon, yeni.eposta, yeni.adres),
+            )
+            tedarikci_id = imlec.lastrowid
+    except sqlite3.IntegrityError:
+        raise HTTPException(status_code=409, detail="Bu e-posta ile kayıtlı bir tedarikçi zaten var")
     return Tedarikci(id=tedarikci_id, **yeni.model_dump())
 
 
@@ -33,6 +38,13 @@ def kayitlari_listele() -> list[Tedarikci]:
 def id_ile_getir(tedarikci_id: int) -> Tedarikci | None:
     with database.baglanti() as conn:
         satir = conn.execute("SELECT * FROM tedarikciler WHERE id = ?", (tedarikci_id,)).fetchone()
+    return _satirdan_tedarikci(satir) if satir is not None else None
+
+
+def eposta_ile_getir(eposta: str) -> Tedarikci | None:
+    # Tabloda e-posta büyük/küçük harfe duyarsız karşılaştırılır
+    with database.baglanti() as conn:
+        satir = conn.execute("SELECT * FROM tedarikciler WHERE eposta = ?", (eposta,)).fetchone()
     return _satirdan_tedarikci(satir) if satir is not None else None
 
 
