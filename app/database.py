@@ -50,7 +50,7 @@ def tablolari_olustur():
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 ad TEXT NOT NULL,
                 telefon TEXT NOT NULL,
-                eposta TEXT NOT NULL,
+                eposta TEXT NOT NULL UNIQUE COLLATE NOCASE,
                 adres TEXT NOT NULL DEFAULT ''
             )
         """)
