@@ -45,5 +45,14 @@ def tablolari_olustur():
                 tarih TEXT NOT NULL
             )
         """)
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS tedarikciler (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                ad TEXT NOT NULL,
+                telefon TEXT NOT NULL,
+                eposta TEXT NOT NULL,
+                adres TEXT NOT NULL DEFAULT ''
+            )
+        """)
 
 tablolari_olustur()
