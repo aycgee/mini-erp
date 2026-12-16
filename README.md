@@ -148,7 +148,6 @@ Endpoint'ler `http://127.0.0.1:8000/docs` adresinden denenebilir.
 - SonarQube kalite raporu
 - Chatbot ile doğal dille sorgulama
 - Uygulamanın ekran görüntüleri
-
-## Geliştirme ve gelecek önerileri
+- Geliştirme ve gelecek önerileri
 
 Çalışma kurallarımız (branch isimleri, commit mesajları) için [CONTRIBUTING.md](CONTRIBUTING.md) dosyasına bakabilirsiniz.
