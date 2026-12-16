@@ -116,3 +116,9 @@ def test_gecersiz_telefon_reddedilir():
 def test_gecersiz_eposta_reddedilir():
     cevap = client.post("/tedarikciler/", json={**ORNEK_TEDARIKCI, "eposta": "abc.com"})
     assert cevap.status_code == 422
+
+
+def test_adres_bos_birakilabilir():
+    cevap = client.post("/tedarikciler/", json=DIGER_TEDARIKCI)
+    assert cevap.status_code == 201
+    assert cevap.json()["adres"] == ""
