@@ -16,7 +16,7 @@ Amacımız küçük bir işletmenin temel kayıtlarını sade bir uygulamada top
 | Beyza Özen | Müşteri modülü | Tamamlandı |
 | Sude Akgün | Sipariş modülü | Tamamlandı |
 | Selin Damla Akarca | Arayüz ve raporlama | Tamamlandı |
-| Neslihan Şahan | Tedarikçi modülü | Hazırlanıyor |
+| Neslihan Şahan | Tedarikçi modülü | Tamamlandı |
 
 SonarQube kalite testi ve chatbot entegrasyonu ekip içinde ayrıca paylaştırılacak.
 
@@ -34,6 +34,7 @@ SonarQube kalite testi ve chatbot entegrasyonu ekip içinde ayrıca paylaştır�
 | README düzenleme | Claude |
 | Arayüz ve raporlama | Gemini, Claude, GitHub Copilot |
 | Sipariş modülü ve testleri | Gemini |
+| Tedarikçi modülü ve testleri | Claude |
 
 Yapay zekanın önerdiği kodlar çalıştırılıp testlerle doğrulandı, anlaşılmayan yerler sorularak öğrenildi.
 
@@ -45,7 +46,8 @@ Yapay zekanın önerdiği kodlar çalıştırılıp testlerle doğrulandı, anla
 | `test_musteri.py`, `test_musteri_dogrulama.py` | Müşteri işlemleri ve doğrulama | 23 |
 | `test_arayuz.py` | Arayüz ve raporlama sayfaları | 14 |
 | `test_siparisler.py` | Sipariş işlemleri ve stok düşümü | 17 |
-| **Toplam** | | **68** |
+| `test_tedarikci.py` | Tedarikçi işlemleri ve doğrulama | 14 |
+| **Toplam** | | **82** |
 
 Ayrıntılar için [test stratejisi](docs/test-strategy.md).
 **SonarQube:** Henüz taranmadı, sonuç buraya eklenecek.
@@ -108,6 +110,18 @@ Müşteriler SQLite'ta tutuluyor. Aynı e-postanın tekrar eklenmesini veritaban
 
 Siparişler SQLite'ta tutuluyor. Sipariş oluşturulurken müşteri varlığı `app/routers/musteri.py` üzerinden kontrol edilir ve stok düşümü `app/routers/urunler.py` içindeki `stok_dus` fonksiyonuyla aynı `baglanti()` bloğunda yapılır.
 
+### Tedarikçi
+
+| İstek | Ne yapar |
+|---|---|
+| `POST /tedarikciler/` | Tedarikçi ekler (ad, telefon, e-posta, adres). Adres boş olabilir, aynı e-posta için `409`. Telefon 10-11 haneli rakam, e-posta geçerli olmalı, değilse `422` |
+| `GET /tedarikciler/` | Tedarikçileri listeler |
+| `GET /tedarikciler/{id}` | Tek tedarikçi getirir, yoksa `404` |
+| `PUT /tedarikciler/{id}` | Tedarikçiyi günceller (id değişmez). E-posta başka bir tedarikçide kayıtlıysa `409` |
+| `DELETE /tedarikciler/{id}` | Tedarikçiyi siler, yoksa `404`. Silinen id tekrar kullanılmaz |
+
+Tedarikçiler SQLite'ta `tedarikciler` tablosunda tutuluyor. Veri erişimi `app/routers/tedarikci.py` içindeki fonksiyonlarda (`kayit_ekle`, `kayitlari_listele`, `id_ile_getir` gibi) toplanmıştır, endpoint'ler bunları çağırır. Tedarikçinin ürünlerle ilişkisi henüz yok, ekip olarak sonra karar verilecek.
+
 ### Arayüz
 
 FastAPI ve Jinja2 ile hazırlanan ERP arayüzüne `http://127.0.0.1:8000/arayuz/` adresinden ulaşılabilir.
@@ -130,7 +144,6 @@ Endpoint'ler `http://127.0.0.1:8000/docs` adresinden denenebilir.
 
 ## Sırada ne var
 
-- Tedarikçi modülü
 - SonarQube kalite raporu
 - Chatbot ile doğal dille sorgulama
 - Uygulamanın ekran görüntüleri
