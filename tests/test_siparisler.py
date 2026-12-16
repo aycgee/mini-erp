@@ -214,3 +214,18 @@ def test_iptal_edilmis_siparis_yeniden_acilamaz():
     cevap = client.put("/siparisler/1", json={"durum": "onaylandı"})
     assert cevap.status_code == 400
     assert client.get("/siparisler/1").json()["durum"] == "iptal"
+
+
+@pytest.mark.parametrize("yol", ["urunler", "musteriler"])
+def test_siparisi_olan_kayit_silinemez(yol):
+    musteri_id = _musteri_olustur()
+    urun_id = _urun_olustur()
+    cevap = client.post(
+        "/siparisler/",
+        json={"musteri_id": musteri_id, "urun_id": urun_id, "adet": 2},
+    )
+    assert cevap.status_code == 201
+
+    kayit_id = urun_id if yol == "urunler" else musteri_id
+    assert client.delete(f"/{yol}/{kayit_id}").status_code == 409
+    assert client.get(f"/{yol}/{kayit_id}").status_code == 200

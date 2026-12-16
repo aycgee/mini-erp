@@ -67,6 +67,9 @@ def urun_guncelle(urun_id: int, yeni: UrunOlustur):
 @router.delete("/{urun_id}", status_code=204)
 def urun_sil(urun_id: int):
     with baglanti() as conn:
+        # Siparişi olan ürün silinirse iptalde stok geri eklenemez
+        if conn.execute("SELECT 1 FROM siparisler WHERE urun_id = ?", (urun_id,)).fetchone():
+            raise HTTPException(status_code=409, detail="Siparişi olan ürün silinemez")
         sonuc = conn.execute("DELETE FROM urunler WHERE id = ?", (urun_id,))
     if sonuc.rowcount == 0:
         raise HTTPException(status_code=404, detail="Ürün bulunamadı")
