@@ -109,3 +109,40 @@ def test_dusuk_stok_listesi():
 def test_bos_urun_adi_reddedilir():
     cevap = client.post("/urunler/", json={"ad": "   ", "fiyat": 5})
     assert cevap.status_code == 422
+
+def test_cok_buyuk_sayi_reddedilir():
+    cok = 10**20
+    assert client.post("/urunler/", json={"ad": "Kalem", "fiyat": 5, "stok_adedi": cok}).status_code == 422
+    client.post("/urunler/", json={"ad": "Silgi", "fiyat": 5, "stok_adedi": 1})
+    assert client.post("/urunler/1/stok", json={"miktar": cok}).status_code == 422
+
+
+def test_ayni_isimli_urun_eklenemez():
+    client.post("/urunler/", json={"ad": "İğne", "fiyat": 5})
+    assert client.post("/urunler/", json={"ad": " iğne ", "fiyat": 5}).status_code == 409
+
+
+def test_guncellemede_baska_urunun_adi_alinamaz():
+    client.post("/urunler/", json={"ad": "Kalem", "fiyat": 5})
+    client.post("/urunler/", json={"ad": "Silgi", "fiyat": 5})
+    assert client.put("/urunler/2", json={"ad": "KALEM", "fiyat": 5}).status_code == 409
+    assert client.put("/urunler/2", json={"ad": "Silgi", "fiyat": 6}).status_code == 200
+
+
+def test_stok_gecmisi_tutulur():
+    client.post("/urunler/", json={"ad": "Kalem", "fiyat": 5, "stok_adedi": 10})
+    client.post("/urunler/1/stok", json={"miktar": -3})
+    client.put("/urunler/1", json={"ad": "Kalem", "fiyat": 6, "stok_adedi": 7})  # stok aynı, kayıt yok
+    client.post(
+        "/musteriler/",
+        json={"ad": "Ayşe", "telefon": "05551234567", "eposta": "ayse@mail.com"},
+    )
+    client.post("/siparisler/", json={"musteri_id": 1, "urun_id": 1, "adet": 2})
+    client.delete("/siparisler/1")
+    gecmis = client.get("/urunler/1/hareketler").json()
+    assert [k["degisim"] for k in gecmis] == [10, -3, -2, 2]
+    assert gecmis[-1]["yeni_stok"] == 7
+
+
+def test_olmayan_urunun_gecmisi_404():
+    assert client.get("/urunler/99/hareketler").status_code == 404

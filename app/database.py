@@ -55,4 +55,32 @@ def tablolari_olustur():
             )
         """)
 
+        # Stok geçmişi tetikleyicilerle tutulur: stok hangi modülden değişirse değişsin kaydedilir
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS stok_hareketleri (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                urun_id INTEGER NOT NULL,
+                degisim INTEGER NOT NULL,
+                yeni_stok INTEGER NOT NULL,
+                tarih TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
+            )
+        """)
+        conn.execute("""
+            CREATE TRIGGER IF NOT EXISTS urun_ilk_stok
+            AFTER INSERT ON urunler WHEN NEW.stok_adedi != 0
+            BEGIN
+                INSERT INTO stok_hareketleri (urun_id, degisim, yeni_stok)
+                VALUES (NEW.id, NEW.stok_adedi, NEW.stok_adedi);
+            END
+        """)
+        conn.execute("""
+            CREATE TRIGGER IF NOT EXISTS urun_stok_degisti
+            AFTER UPDATE OF stok_adedi ON urunler WHEN NEW.stok_adedi != OLD.stok_adedi
+            BEGIN
+                INSERT INTO stok_hareketleri (urun_id, degisim, yeni_stok)
+                VALUES (NEW.id, NEW.stok_adedi - OLD.stok_adedi, NEW.stok_adedi);
+            END
+        """)
+
+
 tablolari_olustur()

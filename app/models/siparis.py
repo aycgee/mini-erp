@@ -10,7 +10,7 @@ class SiparisOlustur(BaseModel):
     """Yeni sipariş oluştururken kullanıcıdan alınan bilgiler."""
     musteri_id: int = Field(gt=0)
     urun_id: int = Field(gt=0)
-    adet: int = Field(gt=0)
+    adet: int = Field(gt=0, le=1_000_000_000)
 
 
 class SiparisDurumGuncelle(BaseModel):
