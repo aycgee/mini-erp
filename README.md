@@ -45,11 +45,12 @@ Yapay zekanın önerdiği kodlar çalıştırılıp testlerle doğrulandı, anla
 | `test_urunler.py` | Ürün ve stok işlemleri | 14 |
 | `test_musteri.py`, `test_musteri_dogrulama.py` | Müşteri işlemleri ve doğrulama | 23 |
 | `test_arayuz.py` | Arayüz ve raporlama sayfaları | 14 |
-| `test_siparisler.py` | Sipariş işlemleri ve stok düşümü | 17 |
+| `test_siparisler.py` | Sipariş işlemleri, stok düşümü ve silme engeli | 19 |
 | `test_tedarikci.py` | Tedarikçi işlemleri ve doğrulama | 14 |
-| **Toplam** | | **82** |
+| **Toplam** | | **84** |
 
 Ayrıntılar için [test stratejisi](docs/test-strategy.md).
+
 **SonarQube:** Henüz taranmadı, sonuç buraya eklenecek.
 
 Testleri çalıştırmak için (sanal ortam açıkken):
@@ -80,7 +81,7 @@ Ayar dosyası: `.github/workflows/test.yml`
 | `GET /urunler/` | Ürünleri listeler |
 | `GET /urunler/{id}` | Tek ürün getirir, yoksa `404` |
 | `PUT /urunler/{id}` | Ürünü günceller (id değişmez) |
-| `DELETE /urunler/{id}` | Ürünü siler |
+| `DELETE /urunler/{id}` | Ürünü siler. Siparişi olan ürün silinemez, `409` |
 | `POST /urunler/{id}/stok` | Stok girişi (pozitif) veya çıkışı (negatif), yetmezse `400` |
 | `GET /urunler/dusuk-stok?esik=5` | Stoğu azalan ürünleri listeler |
 
@@ -94,7 +95,7 @@ Ayar dosyası: `.github/workflows/test.yml`
 | `GET /musteriler/` | Müşterileri listeler |
 | `GET /musteriler/{id}` | Tek müşteri getirir, yoksa `404` |
 | `PUT /musteriler/{id}` | Müşteriyi günceller (id değişmez) |
-| `DELETE /musteriler/{id}` | Müşteriyi siler. Silinen id tekrar kullanılmaz, çünkü sipariş modülü bu id'yi kullanacak |
+| `DELETE /musteriler/{id}` | Müşteriyi siler. Siparişi olan müşteri silinemez, `409`. Silinen id tekrar kullanılmaz, çünkü sipariş modülü bu id'yi kullanacak |
 
 Müşteriler SQLite'ta tutuluyor. Aynı e-postanın tekrar eklenmesini veritabanındaki `UNIQUE` kısıtı da engelliyor, silinen id'nin tekrar kullanılmaması `AUTOINCREMENT` ile sağlanıyor. Veri erişimi `app/routers/musteri.py` içindeki fonksiyonlarda (`kayit_ekle`, `kayitlari_listele`, `id_ile_getir` gibi) toplanmıştır, endpoint'ler bunları çağırır.
 
@@ -147,5 +148,7 @@ Endpoint'ler `http://127.0.0.1:8000/docs` adresinden denenebilir.
 - SonarQube kalite raporu
 - Chatbot ile doğal dille sorgulama
 - Uygulamanın ekran görüntüleri
+
+## Geliştirme ve gelecek önerileri
 
 Çalışma kurallarımız (branch isimleri, commit mesajları) için [CONTRIBUTING.md](CONTRIBUTING.md) dosyasına bakabilirsiniz.
