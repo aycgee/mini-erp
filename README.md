@@ -86,7 +86,7 @@ Ayar dosyası: `.github/workflows/test.yml`
 | `GET /urunler/dusuk-stok?esik=5` | Stoğu azalan ürünleri listeler |
 | `GET /urunler/{id}/hareketler` | Ürünün stok giriş ve çıkış geçmişini listeler |
 
-Ürünler SQLite'ta tutuluyor. Sipariş modülü stok düşmek için `stok_dus` fonksiyonunu kullanabilir.
+Ürünler SQLite'ta tutuluyor. Aynı isim kontrolü güncellemede de geçerli. Fiyat, stok ve miktar en fazla 1 milyar olabilir. Sipariş ve iptaller dahil tüm stok değişiklikleri geçmişe kaydedilir. Sipariş modülü stok düşmek için `stok_dus` fonksiyonunu kullanabilir.
 
 ### Müşteri
 
