@@ -42,12 +42,12 @@ Yapay zekanın önerdiği kodlar çalıştırılıp testlerle doğrulandı, anla
 
 | Test dosyası | Kapsam | Test sayısı |
 |---|---|---|
-| `test_urunler.py` | Ürün ve stok işlemleri | 14 |
+| `test_urunler.py` | Ürün ve stok işlemleri | 19 |
 | `test_musteri.py`, `test_musteri_dogrulama.py` | Müşteri işlemleri ve doğrulama | 23 |
 | `test_arayuz.py` | Arayüz ve raporlama sayfaları | 14 |
 | `test_siparisler.py` | Sipariş işlemleri, stok düşümü ve silme engeli | 19 |
 | `test_tedarikci.py` | Tedarikçi işlemleri ve doğrulama | 14 |
-| **Toplam** | | **84** |
+| **Toplam** | | **89** |
 
 Ayrıntılar için [test stratejisi](docs/test-strategy.md).
 
@@ -77,13 +77,14 @@ Ayar dosyası: `.github/workflows/test.yml`
 
 | İstek | Ne yapar |
 |---|---|
-| `POST /urunler/` | Ürün ekler (ad, fiyat, stok adedi) |
+| `POST /urunler/` | Ürün ekler (ad, fiyat, stok adedi). Aynı isimde ürün varsa `409` |
 | `GET /urunler/` | Ürünleri listeler |
 | `GET /urunler/{id}` | Tek ürün getirir, yoksa `404` |
 | `PUT /urunler/{id}` | Ürünü günceller (id değişmez) |
 | `DELETE /urunler/{id}` | Ürünü siler. Siparişi olan ürün silinemez, `409` |
 | `POST /urunler/{id}/stok` | Stok girişi (pozitif) veya çıkışı (negatif), yetmezse `400` |
 | `GET /urunler/dusuk-stok?esik=5` | Stoğu azalan ürünleri listeler |
+| `GET /urunler/{id}/hareketler` | Ürünün stok giriş ve çıkış geçmişini listeler |
 
 Ürünler SQLite'ta tutuluyor. Sipariş modülü stok düşmek için `stok_dus` fonksiyonunu kullanabilir.
 
