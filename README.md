@@ -98,7 +98,7 @@ Ayar dosyası: `.github/workflows/test.yml`
 | `PUT /musteriler/{id}` | Müşteriyi günceller (id değişmez) |
 | `DELETE /musteriler/{id}` | Müşteriyi siler. Siparişi olan müşteri silinemez, `409`. Silinen id tekrar kullanılmaz, çünkü sipariş modülü bu id'yi kullanacak |
 
-Müşteriler SQLite'ta tutuluyor. Aynı e-postanın tekrar eklenmesini veritabanındaki `UNIQUE` kısıtı da engelliyor, silinen id'nin tekrar kullanılmaması `AUTOINCREMENT` ile sağlanıyor. Veri erişimi `app/routers/musteri.py` içindeki fonksiyonlarda (`kayit_ekle`, `kayitlari_listele`, `id_ile_getir` gibi) toplanmıştır, endpoint'ler bunları çağırır.
+Müşteriler SQLite'ta tutuluyor. Aynı e-postanın tekrar eklenmesini veritabanındaki `UNIQUE` kısıtı da engelliyor, silinen id'nin tekrar kullanılmaması `AUTOINCREMENT` ile sağlanıyor. Veri erişimi `app/routers/musteri.py` içindeki fonksiyonlarda (`kayit_ekle`, `kayitlari_listele`, `id_ile_getir` gibi) toplanmıştır, endpoint'ler bunları çağırır. Ad alanındaki baş ve sondaki boşluklar silinir, yalnızca boşluktan oluşan ad kabul edilmez (`422`). Hata mesajları `app/routers/musteri.py` başında sabit olarak tutulur.
 
 ### Sipariş
 
