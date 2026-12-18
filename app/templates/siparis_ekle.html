@@ -1,0 +1,369 @@
+{% extends "base.html" %}
+
+{% block ekstra_stil %}
+<style>
+    .modul-baslik-kart {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 18px;
+        padding: 22px 24px;
+        margin-bottom: 18px;
+        box-shadow: var(--shadow-card);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+    }
+    .modul-baslik-sol {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+    .modul-buyuk-ikon {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        background: var(--teal-bg);
+        color: #0f766e;
+        border: 1px solid var(--teal-border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+    .modul-buyuk-ikon svg {
+        width: 22px;
+        height: 22px;
+    }
+    .form-duzen {
+        display: grid;
+        grid-template-columns: minmax(0, 1.45fr) minmax(270px, 0.85fr);
+        gap: 20px;
+        align-items: start;
+    }
+    .kart-alt-baslik {
+        margin: 0 0 18px;
+        font-size: 15.5px;
+        font-weight: 700;
+        letter-spacing: -0.015em;
+        color: var(--text-main);
+    }
+    .eksik-veri-kutu {
+        background: var(--warning-bg);
+        color: var(--warning-text);
+        border: 1px solid var(--warning-border);
+        border-left: 4px solid #d97706;
+        border-radius: 12px;
+        padding: 13px 16px;
+        font-size: 13.5px;
+        margin-bottom: 18px;
+    }
+    .eksik-veri-linkler {
+        display: flex;
+        gap: 10px;
+        margin-top: 10px;
+        flex-wrap: wrap;
+    }
+    .form-grup {
+        margin-bottom: 16px;
+    }
+    .form-etiket {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-secondary);
+    }
+    .form-input {
+        width: 100%;
+        padding: 11px 13px;
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-md);
+        background: var(--bg-subtle);
+        color: var(--text-main);
+        font-family: inherit;
+        font-size: 14px;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+    .form-input:focus {
+        outline: none;
+        background: var(--bg-card);
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+    .alan-ipucu {
+        margin: 5px 0 0;
+        font-size: 12px;
+        color: var(--text-muted);
+    }
+    .onizleme-kutu {
+        margin-top: 18px;
+        padding: 15px 16px;
+        border-radius: 12px;
+        background: var(--bg-subtle);
+        border: 1px solid var(--border-color);
+    }
+    .onizleme-satir {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 13px;
+        color: var(--text-secondary);
+        padding: 4px 0;
+    }
+    .onizleme-toplam {
+        margin-top: 8px;
+        padding-top: 10px;
+        border-top: 1px solid var(--border-color);
+        font-size: 15px;
+        font-weight: 800;
+        color: var(--text-main);
+    }
+    .stok-uyari {
+        margin: 10px 0 0;
+        padding: 8px 11px;
+        border-radius: 8px;
+        background: var(--danger-bg);
+        color: var(--danger-text);
+        border: 1px solid var(--danger-border);
+        font-size: 12.5px;
+        font-weight: 600;
+    }
+    .form-aksiyon {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 22px;
+        padding-top: 18px;
+        border-top: 1px solid var(--border-color);
+        flex-wrap: wrap;
+    }
+    .kural-kart {
+        background: linear-gradient(160deg, #ffffff 0%, #f0fdfa 100%);
+        border-color: rgba(15, 118, 110, 0.18);
+    }
+    .kural-liste {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+    .kural-oge {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        font-size: 13px;
+        color: var(--text-secondary);
+    }
+    .kural-ikon {
+        width: 22px;
+        height: 22px;
+        border-radius: 7px;
+        background: var(--teal-bg);
+        color: #0f766e;
+        border: 1px solid var(--teal-border);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        margin-top: 1px;
+    }
+    .kural-ikon svg {
+        width: 13px;
+        height: 13px;
+    }
+    @media (max-width: 860px) {
+        .form-duzen {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block icerik %}
+{% set max_sayi = en_buyuk_sayi if en_buyuk_sayi is defined and en_buyuk_sayi else 1000000000 %}
+{% set max_metin = "{:,}".format(max_sayi).replace(",", ".") %}
+
+<section class="modul-baslik-kart" aria-label="Sipariş oluşturma başlığı">
+    <div class="modul-baslik-sol">
+        <div class="modul-buyuk-ikon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+        </div>
+        <div>
+            <h1>{{ baslik }}</h1>
+            <p class="alt-aciklama">Müşteri ve ürün seçerek yeni bir sipariş kaydı oluşturun.</p>
+        </div>
+    </div>
+    <a href="/arayuz/siparisler" class="btn-ikincil">&larr; Sipariş Listesine Dön</a>
+</section>
+
+<div class="form-duzen">
+    <div class="kart">
+        <h2 class="kart-alt-baslik">Sipariş Bilgileri</h2>
+        {% if hata %}
+        <div class="uyari-kutu" role="alert">{{ hata }}</div>
+        {% endif %}
+
+        {% if not musteriler or not urunler %}
+        <div class="eksik-veri-kutu">
+            Sipariş oluşturabilmek için sistemde en az bir kayıtlı <strong>müşteri</strong> ve bir kayıtlı <strong>ürün</strong> bulunmalıdır.
+            <div class="eksik-veri-linkler">
+                {% if not musteriler %}
+                <a href="/arayuz/musteriler/ekle" class="btn-ikincil btn-kucuk">+ Müşteri Ekle</a>
+                {% endif %}
+                {% if not urunler %}
+                <a href="/arayuz/urunler/ekle" class="btn-ikincil btn-kucuk">+ Ürün Ekle</a>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+        <form method="post" action="/arayuz/siparisler/ekle">
+            <div class="form-grup">
+                <label for="musteri_id" class="form-etiket">Müşteri</label>
+                <select id="musteri_id" name="musteri_id" class="form-input" required>
+                    <option value="">Müşteri seçin...</option>
+                    {% for musteri in musteriler %}
+                    <option value="{{ musteri.id }}" {% if form_veri and (form_veri.musteri_id|string) == (musteri.id|string) %}selected{% endif %}>
+                        {{ musteri.ad }} ({{ musteri.eposta }})
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-grup">
+                <label for="urun_id" class="form-etiket">Ürün</label>
+                <select id="urun_id" name="urun_id" class="form-input" required>
+                    <option value="">Ürün seçin...</option>
+                    {% for urun in urunler %}
+                    <option
+                        value="{{ urun.id }}"
+                        data-fiyat="{{ urun.fiyat }}"
+                        data-stok="{{ urun.stok_adedi }}"
+                        {% if form_veri and (form_veri.urun_id|string) == (urun.id|string) %}selected{% endif %}
+                    >
+                        {{ urun.ad }} — {{ "%.2f"|format(urun.fiyat) }} ₺ (Stok: {{ urun.stok_adedi }})
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-grup">
+                <label for="adet" class="form-etiket">Sipariş Adedi</label>
+                <input
+                    type="number"
+                    id="adet"
+                    name="adet"
+                    class="form-input sayi-sutun"
+                    step="1"
+                    min="1"
+                    max="{{ max_sayi }}"
+                    value="{{ form_veri.adet if form_veri else '1' }}"
+                    placeholder="1"
+                    required
+                >
+                <p class="alan-ipucu">1 ile {{ max_metin }} arasında tam sayı girilmelidir.</p>
+            </div>
+
+            <div class="onizleme-kutu" aria-live="polite">
+                <div class="onizleme-satir">
+                    <span>Birim Fiyat</span>
+                    <strong class="sayi-sutun" id="ozetBirimFiyat">-</strong>
+                </div>
+                <div class="onizleme-satir">
+                    <span>Mevcut Stok</span>
+                    <strong class="sayi-sutun" id="ozetMevcutStok">-</strong>
+                </div>
+                <div class="onizleme-satir onizleme-toplam">
+                    <span>Tahmini Tutar</span>
+                    <span class="sayi-sutun" id="ozetToplamTutar">-</span>
+                </div>
+                <p class="stok-uyari" id="stokUyariMetin" hidden>Girilen adet mevcut stok miktarını aşıyor.</p>
+            </div>
+
+            <div class="form-aksiyon">
+                <button type="submit" class="btn-birincil" {% if not musteriler or not urunler %}disabled{% endif %}>Siparişi Oluştur</button>
+                <a href="/arayuz/siparisler" class="btn-ikincil">Vazgeç</a>
+            </div>
+        </form>
+    </div>
+
+    <aside class="kart kural-kart" aria-label="Sipariş kuralları">
+        <h2 class="kart-alt-baslik">Sipariş Kuralları</h2>
+        <ul class="kural-liste">
+            <li class="kural-oge">
+                <span class="kural-ikon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                </span>
+                <span><strong>Otomatik stok düşümü:</strong> Sipariş oluşturulduğu anda ürün stoğu aynı işlemde düşülür.</span>
+            </li>
+            <li class="kural-oge">
+                <span class="kural-ikon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                </span>
+                <span><strong>Başlangıç durumu:</strong> Yeni siparişler <em>Beklemede</em> durumunda kaydedilir; daha sonra <em>Onaylandı</em> veya <em>İptal</em> yapılabilir.</span>
+            </li>
+            <li class="kural-oge">
+                <span class="kural-ikon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                </span>
+                <span><strong>İptal ve iade:</strong> İptal edilen sipariş yeniden açılamaz ve ürün stoğu otomatik geri eklenir.</span>
+            </li>
+        </ul>
+    </aside>
+</div>
+{% endblock %}
+
+{% block ekstra_script %}
+<script>
+    const urunSelect = document.getElementById("urun_id");
+    const adetInput = document.getElementById("adet");
+    const ozetBirimFiyat = document.getElementById("ozetBirimFiyat");
+    const ozetMevcutStok = document.getElementById("ozetMevcutStok");
+    const ozetToplamTutar = document.getElementById("ozetToplamTutar");
+    const stokUyariMetin = document.getElementById("stokUyariMetin");
+
+    const paraFormatla = (tutar) => tutar.toLocaleString("tr-TR", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    }) + " ₺";
+
+    const ozetGuncelle = () => {
+        if (!urunSelect || !ozetBirimFiyat || !ozetMevcutStok || !ozetToplamTutar || !stokUyariMetin) {
+            return;
+        }
+        const secili = urunSelect.options[urunSelect.selectedIndex];
+        const fiyatAttr = secili ? secili.getAttribute("data-fiyat") : null;
+        const stokAttr = secili ? secili.getAttribute("data-stok") : null;
+
+        if (fiyatAttr === null || stokAttr === null) {
+            ozetBirimFiyat.textContent = "-";
+            ozetMevcutStok.textContent = "-";
+            ozetToplamTutar.textContent = "-";
+            stokUyariMetin.hidden = true;
+            return;
+        }
+
+        const fiyat = Number(fiyatAttr);
+        const stok = Number(stokAttr);
+        const adet = Number(adetInput ? adetInput.value : 0);
+
+        ozetBirimFiyat.textContent = paraFormatla(fiyat);
+        ozetMevcutStok.textContent = String(stok);
+        ozetToplamTutar.textContent = adet > 0 ? paraFormatla(fiyat * adet) : "-";
+        stokUyariMetin.hidden = !(adet > stok);
+    };
+
+    if (urunSelect) {
+        urunSelect.addEventListener("change", ozetGuncelle);
+    }
+    if (adetInput) {
+        adetInput.addEventListener("input", ozetGuncelle);
+    }
+    ozetGuncelle();
+</script>
+{% endblock %}
