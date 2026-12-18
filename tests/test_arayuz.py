@@ -134,6 +134,90 @@ def test_urun_ekle_ust_sinir_asimi_hata_verir():
     assert "1.000.000.000" in cevap_stok.text
 
 
+def test_urun_duzenle_formu_acilir():
+    eklenen = client.post(
+        "/urunler/", json={"ad": "Defter", "fiyat": 25.0, "stok_adedi": 12}
+    ).json()
+
+    liste = client.get("/arayuz/urunler")
+    assert f"/arayuz/urunler/{eklenen['id']}/duzenle" in liste.text
+
+    cevap = client.get(f"/arayuz/urunler/{eklenen['id']}/duzenle")
+    assert cevap.status_code == 200
+    assert "Ürünü Düzenle" in cevap.text
+    assert "Defter" in cevap.text
+    assert "25.0" in cevap.text
+    assert "12" in cevap.text
+
+
+def test_olmayan_urun_duzenle_404_verir():
+    cevap_get = client.get("/arayuz/urunler/9999/duzenle")
+    cevap_post = client.post(
+        "/arayuz/urunler/9999/duzenle",
+        data={"ad": "Yok", "fiyat": 10.0, "stok_adedi": 1},
+    )
+
+    assert cevap_get.status_code == 404
+    assert "Ürün bulunamadı" in cevap_get.text
+    assert cevap_post.status_code == 404
+    assert "Ürün bulunamadı" in cevap_post.text
+
+
+def test_urun_duzenle_kaydeder_ve_kendi_adini_korur():
+    eklenen = client.post(
+        "/urunler/", json={"ad": "Tükenmez Kalem", "fiyat": 12.5, "stok_adedi": 10}
+    ).json()
+
+    cevap = client.post(
+        f"/arayuz/urunler/{eklenen['id']}/duzenle",
+        data={"ad": "tükenmez kalem ", "fiyat": 20.0, "stok_adedi": 25},
+    )
+
+    assert cevap.status_code == 200
+    assert "Kayıt başarıyla güncellendi." in cevap.text
+    assert "20.00" in cevap.text
+    guncel = client.get(f"/urunler/{eklenen['id']}").json()
+    assert guncel["ad"] == "tükenmez kalem"
+    assert guncel["fiyat"] == 20.0
+    assert guncel["stok_adedi"] == 25
+
+
+def test_urun_duzenle_baska_urun_adi_409_verir():
+    client.post("/urunler/", json={"ad": "İğne", "fiyat": 10.0, "stok_adedi": 5})
+    ikinci = client.post(
+        "/urunler/", json={"ad": "İplik", "fiyat": 15.0, "stok_adedi": 8}
+    ).json()
+
+    cevap = client.post(
+        f"/arayuz/urunler/{ikinci['id']}/duzenle",
+        data={"ad": "iğne ", "fiyat": 18.0, "stok_adedi": 9},
+    )
+
+    assert cevap.status_code == 409
+    assert 'role="alert"' in cevap.text
+    assert "Bu isimde bir ürün zaten var" in cevap.text
+
+
+def test_urun_duzenle_gecersiz_veri_400_verir():
+    eklenen = client.post(
+        "/urunler/", json={"ad": "Silgi", "fiyat": 10.0, "stok_adedi": 5}
+    ).json()
+
+    cevap_bos = client.post(
+        f"/arayuz/urunler/{eklenen['id']}/duzenle",
+        data={"ad": "   ", "fiyat": 0, "stok_adedi": -1},
+    )
+    cevap_ust = client.post(
+        f"/arayuz/urunler/{eklenen['id']}/duzenle",
+        data={"ad": "Silgi", "fiyat": EN_BUYUK_SAYI + 1, "stok_adedi": 5},
+    )
+
+    assert cevap_bos.status_code == 400
+    assert "Ürün adı boş olamaz" in cevap_bos.text
+    assert cevap_ust.status_code == 400
+    assert "1.000.000.000" in cevap_ust.text
+
+
 def test_stok_hareket_gecmisi_sayfasi_gosterir():
     eklenen = client.post(
         "/urunler/", json={"ad": "Dosya", "fiyat": 30.0, "stok_adedi": 10}
@@ -150,6 +234,82 @@ def test_stok_hareket_gecmisi_sayfasi_gosterir():
     assert "Çıkış" in cevap.text
     assert "-2" in cevap.text
     assert "13" in cevap.text
+
+
+def test_urun_stok_giris_ve_cikis_kaydeder():
+    eklenen = client.post(
+        "/urunler/", json={"ad": "A4 Kağıt", "fiyat": 80.0, "stok_adedi": 10}
+    ).json()
+
+    cevap_giris = client.post(
+        f"/arayuz/urunler/{eklenen['id']}/stok",
+        data={"islem": "giris", "miktar": 5},
+    )
+    assert cevap_giris.status_code == 200
+    assert "Stok hareketi başarıyla kaydedildi." in cevap_giris.text
+    assert "+5" in cevap_giris.text
+    assert client.get(f"/urunler/{eklenen['id']}").json()["stok_adedi"] == 15
+
+    cevap_cikis = client.post(
+        f"/arayuz/urunler/{eklenen['id']}/stok",
+        data={"islem": "cikis", "miktar": 4},
+    )
+    assert cevap_cikis.status_code == 200
+    assert "Stok hareketi başarıyla kaydedildi." in cevap_cikis.text
+    assert "-4" in cevap_cikis.text
+    assert client.get(f"/urunler/{eklenen['id']}").json()["stok_adedi"] == 11
+
+
+def test_urun_stok_yetersiz_cikis_400_verir():
+    eklenen = client.post(
+        "/urunler/", json={"ad": "Kısıtlı Ürün", "fiyat": 50.0, "stok_adedi": 2}
+    ).json()
+
+    cevap = client.post(
+        f"/arayuz/urunler/{eklenen['id']}/stok",
+        data={"islem": "cikis", "miktar": 5},
+    )
+
+    assert cevap.status_code == 400
+    assert 'role="alert"' in cevap.text
+    assert "Yetersiz stok" in cevap.text
+    assert client.get(f"/urunler/{eklenen['id']}").json()["stok_adedi"] == 2
+
+
+def test_urun_stok_gecersiz_miktar_ve_islem_400_verir():
+    eklenen = client.post(
+        "/urunler/", json={"ad": "Bant", "fiyat": 15.0, "stok_adedi": 6}
+    ).json()
+
+    cevap_tur = client.post(
+        f"/arayuz/urunler/{eklenen['id']}/stok",
+        data={"islem": "gecersiz", "miktar": 2},
+    )
+    cevap_sifir = client.post(
+        f"/arayuz/urunler/{eklenen['id']}/stok",
+        data={"islem": "giris", "miktar": 0},
+    )
+    cevap_ust = client.post(
+        f"/arayuz/urunler/{eklenen['id']}/stok",
+        data={"islem": "giris", "miktar": EN_BUYUK_SAYI + 1},
+    )
+
+    assert cevap_tur.status_code == 400
+    assert "Geçersiz stok işlem türü seçildi." in cevap_tur.text
+    assert cevap_sifir.status_code == 400
+    assert "1.000.000.000" in cevap_sifir.text
+    assert cevap_ust.status_code == 400
+    assert "1.000.000.000" in cevap_ust.text
+
+
+def test_olmayan_urun_stok_404_verir():
+    cevap = client.post(
+        "/arayuz/urunler/9999/stok",
+        data={"islem": "giris", "miktar": 1},
+    )
+
+    assert cevap.status_code == 404
+    assert "Ürün bulunamadı" in cevap.text
 
 
 def test_olmayan_urun_hareketleri_404_verir():
@@ -233,6 +393,104 @@ def test_musteri_ekle_gecersiz_telefon_hata_verir():
 
     assert cevap.status_code == 400
     assert "Lütfen bilgileri kontrol edin" in cevap.text
+
+
+def test_musteri_duzenle_formu_acilir_ve_kaydeder():
+    eklenen = client.post(
+        "/musteriler/",
+        json={
+            "ad": "Ayşe Demir",
+            "telefon": "05551112244",
+            "eposta": "ayse@mail.com",
+            "adres": "Hatay",
+        },
+    ).json()
+
+    liste = client.get("/arayuz/musteriler")
+    assert f"/arayuz/musteriler/{eklenen['id']}/duzenle" in liste.text
+
+    form = client.get(f"/arayuz/musteriler/{eklenen['id']}/duzenle")
+    assert form.status_code == 200
+    assert "Müşteriyi Düzenle" in form.text
+    assert "Ayşe Demir" in form.text
+
+    cevap = client.post(
+        f"/arayuz/musteriler/{eklenen['id']}/duzenle",
+        data={
+            "ad": "Ayşe Yılmaz",
+            "telefon": "05559998811",
+            "eposta": "ayse@mail.com",
+            "adres": "İskenderun",
+        },
+    )
+    assert cevap.status_code == 200
+    assert "Kayıt başarıyla güncellendi." in cevap.text
+    assert "Ayşe Yılmaz" in cevap.text
+    assert "İskenderun" in cevap.text
+
+
+def test_olmayan_musteri_duzenle_404_verir():
+    cevap_get = client.get("/arayuz/musteriler/9999/duzenle")
+    cevap_post = client.post(
+        "/arayuz/musteriler/9999/duzenle",
+        data={
+            "ad": "Yok",
+            "telefon": "05551112233",
+            "eposta": "yok@mail.com",
+            "adres": "",
+        },
+    )
+
+    assert cevap_get.status_code == 404
+    assert "Müşteri bulunamadı" in cevap_get.text
+    assert cevap_post.status_code == 404
+    assert "Müşteri bulunamadı" in cevap_post.text
+
+
+def test_musteri_duzenle_baska_eposta_409_ve_gecersiz_veri_400_verir():
+    client.post(
+        "/musteriler/",
+        json={
+            "ad": "İlk Müşteri",
+            "telefon": "05551110001",
+            "eposta": "ilk@mail.com",
+            "adres": "Adana",
+        },
+    )
+    ikinci = client.post(
+        "/musteriler/",
+        json={
+            "ad": "İkinci Müşteri",
+            "telefon": "05551110002",
+            "eposta": "ikinci@mail.com",
+            "adres": "Hatay",
+        },
+    ).json()
+
+    cevap_409 = client.post(
+        f"/arayuz/musteriler/{ikinci['id']}/duzenle",
+        data={
+            "ad": "İkinci Müşteri",
+            "telefon": "05551110002",
+            "eposta": "ilk@mail.com",
+            "adres": "Hatay",
+        },
+    )
+    cevap_400 = client.post(
+        f"/arayuz/musteriler/{ikinci['id']}/duzenle",
+        data={
+            "ad": "İkinci Müşteri",
+            "telefon": "123",
+            "eposta": "ikinci@mail.com",
+            "adres": "Hatay",
+        },
+    )
+
+    assert cevap_409.status_code == 409
+    assert 'role="alert"' in cevap_409.text
+    assert "Bu e-posta başka bir müşteride kayıtlı" in cevap_409.text
+    assert cevap_400.status_code == 400
+    assert "Lütfen bilgileri kontrol edin" in cevap_400.text
 
 
 def test_musteri_sil_basarili():
@@ -625,6 +883,104 @@ def test_tedarikci_ekle_gecersiz_veri_hata_verir():
 
     assert cevap.status_code == 400
     assert "Lütfen bilgileri kontrol edin" in cevap.text
+
+
+def test_tedarikci_duzenle_formu_acilir_ve_kaydeder():
+    eklenen = client.post(
+        "/tedarikciler/",
+        json={
+            "ad": "Çukurova Ofis",
+            "telefon": "03224445566",
+            "eposta": "info@cukurova.com",
+            "adres": "Adana",
+        },
+    ).json()
+
+    liste = client.get("/arayuz/tedarikciler")
+    assert f"/arayuz/tedarikciler/{eklenen['id']}/duzenle" in liste.text
+
+    form = client.get(f"/arayuz/tedarikciler/{eklenen['id']}/duzenle")
+    assert form.status_code == 200
+    assert "Tedarikçiyi Düzenle" in form.text
+    assert "Çukurova Ofis" in form.text
+
+    cevap = client.post(
+        f"/arayuz/tedarikciler/{eklenen['id']}/duzenle",
+        data={
+            "ad": "Çukurova Kırtasiye",
+            "telefon": "03227778899",
+            "eposta": "info@cukurova.com",
+            "adres": "İskenderun",
+        },
+    )
+    assert cevap.status_code == 200
+    assert "Kayıt başarıyla güncellendi." in cevap.text
+    assert "Çukurova Kırtasiye" in cevap.text
+    assert "İskenderun" in cevap.text
+
+
+def test_olmayan_tedarikci_duzenle_404_verir():
+    cevap_get = client.get("/arayuz/tedarikciler/9999/duzenle")
+    cevap_post = client.post(
+        "/arayuz/tedarikciler/9999/duzenle",
+        data={
+            "ad": "Yok",
+            "telefon": "03221112233",
+            "eposta": "yok@firma.com",
+            "adres": "",
+        },
+    )
+
+    assert cevap_get.status_code == 404
+    assert "Tedarikçi bulunamadı" in cevap_get.text
+    assert cevap_post.status_code == 404
+    assert "Tedarikçi bulunamadı" in cevap_post.text
+
+
+def test_tedarikci_duzenle_baska_eposta_409_ve_gecersiz_veri_400_verir():
+    client.post(
+        "/tedarikciler/",
+        json={
+            "ad": "Birinci Firma",
+            "telefon": "03221110001",
+            "eposta": "birinci@firma.com",
+            "adres": "Adana",
+        },
+    )
+    ikinci = client.post(
+        "/tedarikciler/",
+        json={
+            "ad": "İkinci Firma",
+            "telefon": "03221110002",
+            "eposta": "ikinci@firma.com",
+            "adres": "Hatay",
+        },
+    ).json()
+
+    cevap_409 = client.post(
+        f"/arayuz/tedarikciler/{ikinci['id']}/duzenle",
+        data={
+            "ad": "İkinci Firma",
+            "telefon": "03221110002",
+            "eposta": "birinci@firma.com",
+            "adres": "Hatay",
+        },
+    )
+    cevap_400 = client.post(
+        f"/arayuz/tedarikciler/{ikinci['id']}/duzenle",
+        data={
+            "ad": "İkinci Firma",
+            "telefon": "123",
+            "eposta": "ikinci@firma.com",
+            "adres": "Hatay",
+        },
+    )
+
+    assert cevap_409.status_code == 409
+    assert 'role="alert"' in cevap_409.text
+    assert "Bu e-posta başka bir tedarikçide kayıtlı" in cevap_409.text
+    assert cevap_400.status_code == 400
+    assert "Lütfen bilgileri kontrol edin" in cevap_400.text
 
 
 def test_tedarikci_sil_basarili():

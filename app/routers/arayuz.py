@@ -6,7 +6,7 @@ from pydantic import ValidationError
 from app.database import baglanti
 from app.models.siparis import SiparisDurumGuncelle, SiparisOlustur
 from app.models.tedarikci import TedarikciOlustur
-from app.models.urun import EN_BUYUK_SAYI, UrunOlustur
+from app.models.urun import EN_BUYUK_SAYI, StokHareketi, UrunOlustur
 from app.routers import musteri, siparis, tedarikci, urunler
 
 router = APIRouter(prefix="/arayuz", tags=["Arayüz"])
@@ -14,14 +14,134 @@ router = APIRouter(prefix="/arayuz", tags=["Arayüz"])
 templates = Jinja2Templates(directory="app/templates")
 
 EN_BUYUK_SAYI_METIN = f"{EN_BUYUK_SAYI:,}".replace(",", ".")
+
+URUNLER_HTML = "urunler.html"
+URUN_EKLE_HTML = "urun_ekle.html"
+URUN_DUZENLE_HTML = "urun_duzenle.html"
+URUN_HAREKETLER_HTML = "urun_hareketler.html"
+MUSTERILER_HTML = "musteriler.html"
+MUSTERI_EKLE_HTML = "musteri_ekle.html"
+MUSTERI_DUZENLE_HTML = "musteri_duzenle.html"
+TEDARIKCILER_HTML = "tedarikciler.html"
+TEDARIKCI_EKLE_HTML = "tedarikci_ekle.html"
+TEDARIKCI_DUZENLE_HTML = "tedarikci_duzenle.html"
 SIPARISLER_HTML = "siparisler.html"
 SIPARIS_EKLE_HTML = "siparis_ekle.html"
+
+URUN_LISTESI_BASLIK = "Ürün Listesi"
+MUSTERI_LISTESI_BASLIK = "Müşteri Listesi"
+TEDARIKCI_LISTESI_BASLIK = "Tedarikçi Listesi"
+URUN_DUZENLE_BASLIK = "Ürünü Düzenle"
+MUSTERI_DUZENLE_BASLIK = "Müşteriyi Düzenle"
+TEDARIKCI_DUZENLE_BASLIK = "Tedarikçiyi Düzenle"
+TEDARIKCI_BULUNAMADI = "Tedarikçi bulunamadı"
 
 
 def _urunleri_getir() -> list[dict]:
     with baglanti() as conn:
         satirlar = conn.execute("SELECT * FROM urunler").fetchall()
     return [dict(satir) for satir in satirlar]
+
+
+def _urunler_listesi_yaniti(
+    request: Request,
+    *,
+    eklendi: bool = False,
+    silindi: bool = False,
+    guncellendi: bool = False,
+    hata: str | None = None,
+    status_code: int = 200,
+) -> HTMLResponse:
+    return templates.TemplateResponse(
+        request=request,
+        name=URUNLER_HTML,
+        status_code=status_code,
+        context={
+            "baslik": URUN_LISTESI_BASLIK,
+            "aktif_sayfa": "urunler",
+            "urunler": _urunleri_getir(),
+            "eklendi": eklendi,
+            "silindi": silindi,
+            "guncellendi": guncellendi,
+            "hata": hata,
+        },
+    )
+
+
+def _urun_hareket_yaniti(
+    request: Request,
+    secili_urun: dict,
+    *,
+    stok_guncellendi: bool = False,
+    hata: str | None = None,
+    form_veri: dict | None = None,
+    status_code: int = 200,
+) -> HTMLResponse:
+    return templates.TemplateResponse(
+        request=request,
+        name=URUN_HAREKETLER_HTML,
+        status_code=status_code,
+        context={
+            "baslik": f"Stok Hareket Geçmişi - {secili_urun['ad']}",
+            "aktif_sayfa": "urunler",
+            "urun": secili_urun,
+            "hareketler": urunler.stok_gecmisi(secili_urun["id"]),
+            "en_buyuk_sayi": EN_BUYUK_SAYI,
+            "stok_guncellendi": stok_guncellendi,
+            "hata": hata,
+            "form_veri": form_veri,
+        },
+    )
+
+
+def _musteriler_listesi_yaniti(
+    request: Request,
+    *,
+    eklendi: bool = False,
+    silindi: bool = False,
+    guncellendi: bool = False,
+    hata: str | None = None,
+    status_code: int = 200,
+) -> HTMLResponse:
+    return templates.TemplateResponse(
+        request=request,
+        name=MUSTERILER_HTML,
+        status_code=status_code,
+        context={
+            "baslik": MUSTERI_LISTESI_BASLIK,
+            "aktif_sayfa": "musteriler",
+            "musteriler": musteri.kayitlari_listele(),
+            "eklendi": eklendi,
+            "silindi": silindi,
+            "guncellendi": guncellendi,
+            "hata": hata,
+        },
+    )
+
+
+def _tedarikciler_listesi_yaniti(
+    request: Request,
+    *,
+    eklendi: bool = False,
+    silindi: bool = False,
+    guncellendi: bool = False,
+    hata: str | None = None,
+    status_code: int = 200,
+) -> HTMLResponse:
+    return templates.TemplateResponse(
+        request=request,
+        name=TEDARIKCILER_HTML,
+        status_code=status_code,
+        context={
+            "baslik": TEDARIKCI_LISTESI_BASLIK,
+            "aktif_sayfa": "tedarikciler",
+            "tedarikciler": tedarikci.kayitlari_listele(),
+            "eklendi": eklendi,
+            "silindi": silindi,
+            "guncellendi": guncellendi,
+            "hata": hata,
+        },
+    )
 
 
 def _siparis_gorunum_listesi() -> list[dict]:
@@ -157,18 +277,17 @@ def ana_sayfa(request: Request):
 
 
 @router.get("/urunler", response_class=HTMLResponse)
-def urunler_sayfasi(request: Request, eklendi: int = 0, silindi: int = 0):
-    return templates.TemplateResponse(
-        request=request,
-        name="urunler.html",
-        context={
-            "baslik": "Ürün Listesi",
-            "aktif_sayfa": "urunler",
-            "urunler": _urunleri_getir(),
-            "eklendi": bool(eklendi),
-            "silindi": bool(silindi),
-            "hata": None,
-        },
+def urunler_sayfasi(
+    request: Request,
+    eklendi: int = 0,
+    silindi: int = 0,
+    guncellendi: int = 0,
+):
+    return _urunler_listesi_yaniti(
+        request,
+        eklendi=bool(eklendi),
+        silindi=bool(silindi),
+        guncellendi=bool(guncellendi),
     )
 
 
@@ -176,7 +295,7 @@ def urunler_sayfasi(request: Request, eklendi: int = 0, silindi: int = 0):
 def urun_ekle_formu(request: Request):
     return templates.TemplateResponse(
         request=request,
-        name="urun_ekle.html",
+        name=URUN_EKLE_HTML,
         context={
             "baslik": "Yeni Ürün Ekle",
             "aktif_sayfa": "urunler",
@@ -200,7 +319,7 @@ def urun_ekle_kaydet(
     except ValidationError:
         return templates.TemplateResponse(
             request=request,
-            name="urun_ekle.html",
+            name=URUN_EKLE_HTML,
             status_code=400,
             context={
                 "baslik": "Yeni Ürün Ekle",
@@ -218,7 +337,7 @@ def urun_ekle_kaydet(
         if urunler.urun_adi_kayitli_mi(conn, yeni_urun.ad):
             return templates.TemplateResponse(
                 request=request,
-                name="urun_ekle.html",
+                name=URUN_EKLE_HTML,
                 status_code=409,
                 context={
                     "baslik": "Yeni Ürün Ekle",
@@ -237,35 +356,168 @@ def urun_ekle_kaydet(
     return RedirectResponse(url="/arayuz/urunler?eklendi=1", status_code=303)
 
 
-@router.get("/urunler/{urun_id}/hareketler", response_class=HTMLResponse)
-def urun_hareketleri_sayfasi(request: Request, urun_id: int):
+@router.get("/urunler/{urun_id}/duzenle", response_class=HTMLResponse)
+def urun_duzenle_formu(request: Request, urun_id: int):
     try:
         secili_urun = urunler.urun_getir(urun_id)
-        hareketler = urunler.stok_gecmisi(urun_id)
     except HTTPException as exc:
-        return templates.TemplateResponse(
-            request=request,
-            name="urunler.html",
-            status_code=exc.status_code,
-            context={
-                "baslik": "Ürün Listesi",
-                "aktif_sayfa": "urunler",
-                "urunler": _urunleri_getir(),
-                "eklendi": False,
-                "silindi": False,
-                "hata": exc.detail,
-            },
+        return _urunler_listesi_yaniti(
+            request, hata=exc.detail, status_code=exc.status_code
         )
 
     return templates.TemplateResponse(
         request=request,
-        name="urun_hareketler.html",
+        name=URUN_DUZENLE_HTML,
         context={
-            "baslik": f"Stok Hareket Geçmişi - {secili_urun['ad']}",
+            "baslik": f"{URUN_DUZENLE_BASLIK} - {secili_urun['ad']}",
             "aktif_sayfa": "urunler",
             "urun": secili_urun,
-            "hareketler": hareketler,
+            "hata": None,
+            "form_veri": None,
+            "en_buyuk_sayi": EN_BUYUK_SAYI,
         },
+    )
+
+
+@router.post("/urunler/{urun_id}/duzenle", response_class=HTMLResponse)
+def urun_duzenle_kaydet(
+    request: Request,
+    urun_id: int,
+    ad: str = Form(...),
+    fiyat: float = Form(...),
+    stok_adedi: int = Form(...),
+):
+    try:
+        secili_urun = urunler.urun_getir(urun_id)
+    except HTTPException as exc:
+        return _urunler_listesi_yaniti(
+            request, hata=exc.detail, status_code=exc.status_code
+        )
+
+    form_veri = {"ad": ad, "fiyat": fiyat, "stok_adedi": stok_adedi}
+    try:
+        guncel_urun = UrunOlustur(ad=ad, fiyat=fiyat, stok_adedi=stok_adedi)
+        urunler.urun_guncelle(urun_id, guncel_urun)
+    except ValidationError:
+        return templates.TemplateResponse(
+            request=request,
+            name=URUN_DUZENLE_HTML,
+            status_code=400,
+            context={
+                "baslik": f"{URUN_DUZENLE_BASLIK} - {secili_urun['ad']}",
+                "aktif_sayfa": "urunler",
+                "urun": secili_urun,
+                "hata": (
+                    f"Ürün adı boş olamaz, fiyat 0'dan büyük, stok 0 veya üzeri "
+                    f"ve sayısal değerler en fazla {EN_BUYUK_SAYI_METIN} olmalıdır."
+                ),
+                "form_veri": form_veri,
+                "en_buyuk_sayi": EN_BUYUK_SAYI,
+            },
+        )
+    except HTTPException as exc:
+        if exc.status_code == 404:
+            return _urunler_listesi_yaniti(
+                request, hata=exc.detail, status_code=exc.status_code
+            )
+        return templates.TemplateResponse(
+            request=request,
+            name=URUN_DUZENLE_HTML,
+            status_code=exc.status_code,
+            context={
+                "baslik": f"{URUN_DUZENLE_BASLIK} - {secili_urun['ad']}",
+                "aktif_sayfa": "urunler",
+                "urun": secili_urun,
+                "hata": exc.detail,
+                "form_veri": form_veri,
+                "en_buyuk_sayi": EN_BUYUK_SAYI,
+            },
+        )
+
+    return RedirectResponse(url="/arayuz/urunler?guncellendi=1", status_code=303)
+
+
+@router.get("/urunler/{urun_id}/hareketler", response_class=HTMLResponse)
+def urun_hareketleri_sayfasi(
+    request: Request,
+    urun_id: int,
+    stok_guncellendi: int = 0,
+):
+    try:
+        secili_urun = urunler.urun_getir(urun_id)
+    except HTTPException as exc:
+        return _urunler_listesi_yaniti(
+            request, hata=exc.detail, status_code=exc.status_code
+        )
+
+    return _urun_hareket_yaniti(
+        request,
+        secili_urun,
+        stok_guncellendi=bool(stok_guncellendi),
+    )
+
+
+@router.post("/urunler/{urun_id}/stok", response_class=HTMLResponse)
+def urun_stok_islem(
+    request: Request,
+    urun_id: int,
+    islem: str = Form(...),
+    miktar: int = Form(...),
+):
+    try:
+        secili_urun = urunler.urun_getir(urun_id)
+    except HTTPException as exc:
+        return _urunler_listesi_yaniti(
+            request, hata=exc.detail, status_code=exc.status_code
+        )
+
+    form_veri = {"islem": islem, "miktar": miktar}
+    if islem not in ("giris", "cikis"):
+        return _urun_hareket_yaniti(
+            request,
+            secili_urun,
+            hata="Geçersiz stok işlem türü seçildi.",
+            form_veri=form_veri,
+            status_code=400,
+        )
+
+    if miktar <= 0 or miktar > EN_BUYUK_SAYI:
+        return _urun_hareket_yaniti(
+            request,
+            secili_urun,
+            hata=f"Miktar 1 ile {EN_BUYUK_SAYI_METIN} arasında tam sayı olmalıdır.",
+            form_veri=form_veri,
+            status_code=400,
+        )
+
+    degisim = miktar if islem == "giris" else -miktar
+    try:
+        hareket = StokHareketi(miktar=degisim)
+        urunler.stok_hareketi(urun_id, hareket)
+    except ValidationError:
+        return _urun_hareket_yaniti(
+            request,
+            secili_urun,
+            hata=f"Miktar 1 ile {EN_BUYUK_SAYI_METIN} arasında tam sayı olmalıdır.",
+            form_veri=form_veri,
+            status_code=400,
+        )
+    except HTTPException as exc:
+        if exc.status_code == 404:
+            return _urunler_listesi_yaniti(
+                request, hata=exc.detail, status_code=exc.status_code
+            )
+        return _urun_hareket_yaniti(
+            request,
+            secili_urun,
+            hata=exc.detail,
+            form_veri=form_veri,
+            status_code=exc.status_code,
+        )
+
+    return RedirectResponse(
+        url=f"/arayuz/urunler/{urun_id}/hareketler?stok_guncellendi=1",
+        status_code=303,
     )
 
 
@@ -274,37 +526,25 @@ def urun_sil_islem(request: Request, urun_id: int):
     try:
         urunler.urun_sil(urun_id)
     except HTTPException as exc:
-        return templates.TemplateResponse(
-            request=request,
-            name="urunler.html",
-            status_code=exc.status_code,
-            context={
-                "baslik": "Ürün Listesi",
-                "aktif_sayfa": "urunler",
-                "urunler": _urunleri_getir(),
-                "eklendi": False,
-                "silindi": False,
-                "hata": exc.detail,
-            },
+        return _urunler_listesi_yaniti(
+            request, hata=exc.detail, status_code=exc.status_code
         )
 
     return RedirectResponse(url="/arayuz/urunler?silindi=1", status_code=303)
 
 
 @router.get("/musteriler", response_class=HTMLResponse)
-def musteriler_sayfasi(request: Request, eklendi: int = 0, silindi: int = 0):
-    musteri_listesi = musteri.kayitlari_listele()
-    return templates.TemplateResponse(
-        request=request,
-        name="musteriler.html",
-        context={
-            "baslik": "Müşteri Listesi",
-            "aktif_sayfa": "musteriler",
-            "musteriler": musteri_listesi,
-            "eklendi": bool(eklendi),
-            "silindi": bool(silindi),
-            "hata": None,
-        },
+def musteriler_sayfasi(
+    request: Request,
+    eklendi: int = 0,
+    silindi: int = 0,
+    guncellendi: int = 0,
+):
+    return _musteriler_listesi_yaniti(
+        request,
+        eklendi=bool(eklendi),
+        silindi=bool(silindi),
+        guncellendi=bool(guncellendi),
     )
 
 
@@ -312,7 +552,7 @@ def musteriler_sayfasi(request: Request, eklendi: int = 0, silindi: int = 0):
 def musteri_ekle_formu(request: Request):
     return templates.TemplateResponse(
         request=request,
-        name="musteri_ekle.html",
+        name=MUSTERI_EKLE_HTML,
         context={
             "baslik": "Yeni Müşteri Ekle",
             "aktif_sayfa": "musteriler",
@@ -339,7 +579,7 @@ def musteri_ekle_kaydet(
     except ValidationError:
         return templates.TemplateResponse(
             request=request,
-            name="musteri_ekle.html",
+            name=MUSTERI_EKLE_HTML,
             status_code=400,
             context={
                 "baslik": "Yeni Müşteri Ekle",
@@ -351,7 +591,7 @@ def musteri_ekle_kaydet(
     except HTTPException as exc:
         return templates.TemplateResponse(
             request=request,
-            name="musteri_ekle.html",
+            name=MUSTERI_EKLE_HTML,
             status_code=exc.status_code,
             context={
                 "baslik": "Yeni Müşteri Ekle",
@@ -364,23 +604,89 @@ def musteri_ekle_kaydet(
     return RedirectResponse(url="/arayuz/musteriler?eklendi=1", status_code=303)
 
 
+@router.get("/musteriler/{musteri_id}/duzenle", response_class=HTMLResponse)
+def musteri_duzenle_formu(request: Request, musteri_id: int):
+    mevcut = musteri.id_ile_getir(musteri_id)
+    if mevcut is None:
+        return _musteriler_listesi_yaniti(
+            request, hata=musteri.MUSTERI_BULUNAMADI, status_code=404
+        )
+
+    return templates.TemplateResponse(
+        request=request,
+        name=MUSTERI_DUZENLE_HTML,
+        context={
+            "baslik": f"{MUSTERI_DUZENLE_BASLIK} - {mevcut.ad}",
+            "aktif_sayfa": "musteriler",
+            "musteri": mevcut,
+            "hata": None,
+            "form_veri": None,
+        },
+    )
+
+
+@router.post("/musteriler/{musteri_id}/duzenle", response_class=HTMLResponse)
+def musteri_duzenle_kaydet(
+    request: Request,
+    musteri_id: int,
+    ad: str = Form(...),
+    telefon: str = Form(...),
+    eposta: str = Form(...),
+    adres: str = Form(""),
+):
+    mevcut = musteri.id_ile_getir(musteri_id)
+    if mevcut is None:
+        return _musteriler_listesi_yaniti(
+            request, hata=musteri.MUSTERI_BULUNAMADI, status_code=404
+        )
+
+    form_veri = {"ad": ad, "telefon": telefon, "eposta": eposta, "adres": adres}
+    try:
+        guncel_musteri = musteri.MusteriOlustur(
+            ad=ad, telefon=telefon, eposta=eposta, adres=adres
+        )
+        musteri.musteri_guncelle(musteri_id, guncel_musteri)
+    except ValidationError:
+        return templates.TemplateResponse(
+            request=request,
+            name=MUSTERI_DUZENLE_HTML,
+            status_code=400,
+            context={
+                "baslik": f"{MUSTERI_DUZENLE_BASLIK} - {mevcut.ad}",
+                "aktif_sayfa": "musteriler",
+                "musteri": mevcut,
+                "hata": "Lütfen bilgileri kontrol edin (telefon 10-11 haneli rakam ve e-posta geçerli olmalıdır).",
+                "form_veri": form_veri,
+            },
+        )
+    except HTTPException as exc:
+        if exc.status_code == 404:
+            return _musteriler_listesi_yaniti(
+                request, hata=exc.detail, status_code=exc.status_code
+            )
+        return templates.TemplateResponse(
+            request=request,
+            name=MUSTERI_DUZENLE_HTML,
+            status_code=exc.status_code,
+            context={
+                "baslik": f"{MUSTERI_DUZENLE_BASLIK} - {mevcut.ad}",
+                "aktif_sayfa": "musteriler",
+                "musteri": mevcut,
+                "hata": exc.detail,
+                "form_veri": form_veri,
+            },
+        )
+
+    return RedirectResponse(url="/arayuz/musteriler?guncellendi=1", status_code=303)
+
+
 @router.post("/musteriler/{musteri_id}/sil", response_class=HTMLResponse)
 def musteri_sil_islem(request: Request, musteri_id: int):
     try:
         musteri.musteri_sil(musteri_id)
     except HTTPException as exc:
-        return templates.TemplateResponse(
-            request=request,
-            name="musteriler.html",
-            status_code=exc.status_code,
-            context={
-                "baslik": "Müşteri Listesi",
-                "aktif_sayfa": "musteriler",
-                "musteriler": musteri.kayitlari_listele(),
-                "eklendi": False,
-                "silindi": False,
-                "hata": exc.detail,
-            },
+        return _musteriler_listesi_yaniti(
+            request, hata=exc.detail, status_code=exc.status_code
         )
 
     return RedirectResponse(url="/arayuz/musteriler?silindi=1", status_code=303)
@@ -489,19 +795,17 @@ def siparis_iptal_islem(request: Request, siparis_id: int):
 
 
 @router.get("/tedarikciler", response_class=HTMLResponse)
-def tedarikciler_sayfasi(request: Request, eklendi: int = 0, silindi: int = 0):
-    tedarikci_listesi = tedarikci.kayitlari_listele()
-    return templates.TemplateResponse(
-        request=request,
-        name="tedarikciler.html",
-        context={
-            "baslik": "Tedarikçi Listesi",
-            "aktif_sayfa": "tedarikciler",
-            "tedarikciler": tedarikci_listesi,
-            "eklendi": bool(eklendi),
-            "silindi": bool(silindi),
-            "hata": None,
-        },
+def tedarikciler_sayfasi(
+    request: Request,
+    eklendi: int = 0,
+    silindi: int = 0,
+    guncellendi: int = 0,
+):
+    return _tedarikciler_listesi_yaniti(
+        request,
+        eklendi=bool(eklendi),
+        silindi=bool(silindi),
+        guncellendi=bool(guncellendi),
     )
 
 
@@ -509,7 +813,7 @@ def tedarikciler_sayfasi(request: Request, eklendi: int = 0, silindi: int = 0):
 def tedarikci_ekle_formu(request: Request):
     return templates.TemplateResponse(
         request=request,
-        name="tedarikci_ekle.html",
+        name=TEDARIKCI_EKLE_HTML,
         context={
             "baslik": "Yeni Tedarikçi Ekle",
             "aktif_sayfa": "tedarikciler",
@@ -536,7 +840,7 @@ def tedarikci_ekle_kaydet(
     except ValidationError:
         return templates.TemplateResponse(
             request=request,
-            name="tedarikci_ekle.html",
+            name=TEDARIKCI_EKLE_HTML,
             status_code=400,
             context={
                 "baslik": "Yeni Tedarikçi Ekle",
@@ -551,7 +855,7 @@ def tedarikci_ekle_kaydet(
     except HTTPException as exc:
         return templates.TemplateResponse(
             request=request,
-            name="tedarikci_ekle.html",
+            name=TEDARIKCI_EKLE_HTML,
             status_code=exc.status_code,
             context={
                 "baslik": "Yeni Tedarikçi Ekle",
@@ -564,23 +868,92 @@ def tedarikci_ekle_kaydet(
     return RedirectResponse(url="/arayuz/tedarikciler?eklendi=1", status_code=303)
 
 
+@router.get("/tedarikciler/{tedarikci_id}/duzenle", response_class=HTMLResponse)
+def tedarikci_duzenle_formu(request: Request, tedarikci_id: int):
+    mevcut = tedarikci.id_ile_getir(tedarikci_id)
+    if mevcut is None:
+        return _tedarikciler_listesi_yaniti(
+            request, hata=TEDARIKCI_BULUNAMADI, status_code=404
+        )
+
+    return templates.TemplateResponse(
+        request=request,
+        name=TEDARIKCI_DUZENLE_HTML,
+        context={
+            "baslik": f"{TEDARIKCI_DUZENLE_BASLIK} - {mevcut.ad}",
+            "aktif_sayfa": "tedarikciler",
+            "tedarikci": mevcut,
+            "hata": None,
+            "form_veri": None,
+        },
+    )
+
+
+@router.post("/tedarikciler/{tedarikci_id}/duzenle", response_class=HTMLResponse)
+def tedarikci_duzenle_kaydet(
+    request: Request,
+    tedarikci_id: int,
+    ad: str = Form(...),
+    telefon: str = Form(...),
+    eposta: str = Form(...),
+    adres: str = Form(""),
+):
+    mevcut = tedarikci.id_ile_getir(tedarikci_id)
+    if mevcut is None:
+        return _tedarikciler_listesi_yaniti(
+            request, hata=TEDARIKCI_BULUNAMADI, status_code=404
+        )
+
+    form_veri = {"ad": ad, "telefon": telefon, "eposta": eposta, "adres": adres}
+    try:
+        guncel_tedarikci = TedarikciOlustur(
+            ad=ad, telefon=telefon, eposta=eposta, adres=adres
+        )
+        tedarikci.tedarikci_guncelle(tedarikci_id, guncel_tedarikci)
+    except ValidationError:
+        return templates.TemplateResponse(
+            request=request,
+            name=TEDARIKCI_DUZENLE_HTML,
+            status_code=400,
+            context={
+                "baslik": f"{TEDARIKCI_DUZENLE_BASLIK} - {mevcut.ad}",
+                "aktif_sayfa": "tedarikciler",
+                "tedarikci": mevcut,
+                "hata": (
+                    "Lütfen bilgileri kontrol edin "
+                    "(ad boş olamaz, telefon 10-11 haneli rakam ve e-posta geçerli olmalıdır)."
+                ),
+                "form_veri": form_veri,
+            },
+        )
+    except HTTPException as exc:
+        if exc.status_code == 404:
+            return _tedarikciler_listesi_yaniti(
+                request, hata=exc.detail, status_code=exc.status_code
+            )
+        return templates.TemplateResponse(
+            request=request,
+            name=TEDARIKCI_DUZENLE_HTML,
+            status_code=exc.status_code,
+            context={
+                "baslik": f"{TEDARIKCI_DUZENLE_BASLIK} - {mevcut.ad}",
+                "aktif_sayfa": "tedarikciler",
+                "tedarikci": mevcut,
+                "hata": exc.detail,
+                "form_veri": form_veri,
+            },
+        )
+
+    return RedirectResponse(url="/arayuz/tedarikciler?guncellendi=1", status_code=303)
+
+
 @router.post("/tedarikciler/{tedarikci_id}/sil", response_class=HTMLResponse)
 def tedarikci_sil_islem(request: Request, tedarikci_id: int):
     try:
         tedarikci.tedarikci_sil(tedarikci_id)
     except HTTPException as exc:
-        return templates.TemplateResponse(
-            request=request,
-            name="tedarikciler.html",
-            status_code=exc.status_code,
-            context={
-                "baslik": "Tedarikçi Listesi",
-                "aktif_sayfa": "tedarikciler",
-                "tedarikciler": tedarikci.kayitlari_listele(),
-                "eklendi": False,
-                "silindi": False,
-                "hata": exc.detail,
-            },
+        return _tedarikciler_listesi_yaniti(
+            request, hata=exc.detail, status_code=exc.status_code
         )
 
     return RedirectResponse(url="/arayuz/tedarikciler?silindi=1", status_code=303)

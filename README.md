@@ -44,10 +44,10 @@ Yapay zekanın önerdiği kodlar çalıştırılıp testlerle doğrulandı, anla
 |---|---|---|
 | `test_urunler.py` | Ürün ve stok işlemleri | 19 |
 | `test_musteri.py`, `test_musteri_dogrulama.py` | Müşteri işlemleri ve doğrulama | 23 |
-| `test_arayuz.py` | Arayüz, raporlama, sipariş ve tedarikçi sayfaları | 39 |
+| `test_arayuz.py` | Arayüz, raporlama, sipariş, tedarikçi, stok ve düzenleme sayfaları | 54 |
 | `test_siparisler.py` | Sipariş işlemleri, stok düşümü ve silme engeli | 19 |
 | `test_tedarikci.py` | Tedarikçi işlemleri ve doğrulama | 14 |
-| **Toplam** | | **114** |
+| **Toplam** | | **129** |
 
 Ayrıntılar için [test stratejisi](docs/test-strategy.md).
 
@@ -127,7 +127,7 @@ Tedarikçiler SQLite'ta `tedarikciler` tablosunda tutuluyor. Veri erişimi `app/
 ### Arayüz
 
 FastAPI ve Jinja2 ile hazırlanan ERP arayüzüne `http://127.0.0.1:8000/arayuz/` adresinden ulaşılabilir.
-Ürün, müşteri, sipariş ve tedarikçi KPI kartları ile grafikli kontrol paneli (`/arayuz/`), anlık arama, filtreleme, stok rozetleri ve silme işlemi içeren ürün listesi (`/arayuz/urunler`), aynı isim ve 1 milyar üst sınır kontrollü ürün ekleme (`/arayuz/urunler/ekle`), ürün bazlı stok hareket geçmişi (`/arayuz/urunler/{id}/hareketler`), anlık arama ve silme işlemi içeren müşteri listesi (`/arayuz/musteriler`), müşteri ekleme (`/arayuz/musteriler/ekle`), durum filtreleme, onaylama, bekletme ve stok iadeli iptal işlemleri içeren sipariş listesi (`/arayuz/siparisler`), canlı tutar önizlemeli ve stok kontrollü sipariş oluşturma (`/arayuz/siparisler/ekle`), tedarikçi listesi ve silme işlemi (`/arayuz/tedarikciler`), aynı e-posta kontrollü tedarikçi ekleme (`/arayuz/tedarikciler/ekle`) ile yazdırılabilir stok raporu (`/arayuz/rapor`) aktiftir. Siparişi olan ürün ve müşteri silinmeye çalışıldığında uyarı gösterilir.
+Ürün, müşteri, sipariş ve tedarikçi KPI kartları ile grafikli kontrol paneli (`/arayuz/`), anlık arama, filtreleme, stok rozetleri ve silme işlemi içeren ürün listesi (`/arayuz/urunler`), aynı isim ve 1 milyar üst sınır kontrollü ürün ekleme (`/arayuz/urunler/ekle`) ile ürün düzenleme (`/arayuz/urunler/{id}/duzenle`), canlı stok önizlemeli stok giriş/çıkış formu ve hareket geçmişi (`/arayuz/urunler/{id}/hareketler`), anlık arama ve silme işlemi içeren müşteri listesi (`/arayuz/musteriler`), müşteri ekleme (`/arayuz/musteriler/ekle`) ve düzenleme (`/arayuz/musteriler/{id}/duzenle`), durum filtreleme, onaylama, bekletme ve stok iadeli iptal işlemleri içeren sipariş listesi (`/arayuz/siparisler`), canlı tutar önizlemeli ve stok kontrollü sipariş oluşturma (`/arayuz/siparisler/ekle`), tedarikçi listesi ve silme işlemi (`/arayuz/tedarikciler`), aynı e-posta kontrollü tedarikçi ekleme (`/arayuz/tedarikciler/ekle`) ve düzenleme (`/arayuz/tedarikciler/{id}/duzenle`) ile yazdırılabilir stok raporu (`/arayuz/rapor`) aktiftir. Siparişi olan ürün ve müşteri silinmeye çalışıldığında uyarı gösterilir.
 
 ## Nasıl çalıştırılır
 

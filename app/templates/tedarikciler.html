@@ -184,7 +184,7 @@
                 <h1>{{ baslik }}</h1>
                 <span class="rozet rozet-indigo">{{ tedarikciler|length }} kayıt</span>
             </div>
-            <p class="alt-aciklama">Tedarikçi firmaları listeleyin, iletişim bilgilerini arayın ve yeni kayıt oluşturun.</p>
+            <p class="alt-aciklama">Tedarikçi firmaları listeleyin, bilgilerini düzenleyin ve yeni kayıt oluşturun.</p>
         </div>
     </div>
     <a href="/arayuz/tedarikciler/ekle" class="btn-birincil">+ Yeni Tedarikçi Ekle</a>
@@ -244,6 +244,7 @@
                     <td class="{% if not tedarikci.adres %}adres-bos{% endif %}">{{ tedarikci.adres if tedarikci.adres else "-" }}</td>
                     <td>
                         <div class="islem-grubu">
+                            <a href="/arayuz/tedarikciler/{{ tedarikci.id }}/duzenle" class="btn-ikincil btn-kucuk">Düzenle</a>
                             <form method="post" action="/arayuz/tedarikciler/{{ tedarikci.id }}/sil" class="sil-formu" data-ad="{{ tedarikci.ad }}">
                                 <button type="submit" class="btn-tehlike btn-kucuk">Sil</button>
                             </form>
