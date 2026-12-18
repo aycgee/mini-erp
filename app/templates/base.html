@@ -24,6 +24,8 @@
             --warning-text: #92400e;
             --danger-bg: #fee2e2;
             --danger-text: #991b1b;
+            --info-bg: #dbeafe;
+            --info-text: #1e40af;
         }
         * { box-sizing: border-box; }
         body {
@@ -228,6 +230,46 @@
             cursor: pointer;
         }
         .btn-ikincil:hover { background: #f8fafc; }
+        .btn-tehlike {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 9px 15px;
+            border-radius: 8px;
+            background: #ffffff;
+            color: var(--danger-text);
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            border: 1px solid #fecaca;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+        .btn-tehlike:hover { background: var(--danger-bg); }
+        .btn-kucuk {
+            padding: 6px 11px;
+            font-size: 12px;
+            border-radius: 7px;
+        }
+        .islem-grubu {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: nowrap;
+        }
+        .islem-grubu form {
+            margin: 0;
+        }
+        .uyari-kutu {
+            background: var(--danger-bg);
+            color: var(--danger-text);
+            border: 1px solid #fecaca;
+            border-radius: 10px;
+            padding: 12px 16px;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 18px;
+        }
         .kart {
             background: var(--bg-card);
             border: 1px solid var(--border-color);
@@ -268,6 +310,7 @@
         .rozet-yesil { background: var(--success-bg); color: var(--success-text); }
         .rozet-turuncu { background: var(--warning-bg); color: var(--warning-text); }
         .rozet-kirmizi { background: var(--danger-bg); color: var(--danger-text); }
+        .rozet-mavi { background: var(--info-bg); color: var(--info-text); }
         .toast {
             position: fixed;
             top: 20px;
@@ -334,6 +377,12 @@
                     Müşteriler
                 </span>
             </a>
+            <a href="/arayuz/tedarikciler" class="nav-link {% if aktif_sayfa == 'tedarikciler' %}aktif{% endif %}">
+                <span class="nav-sol">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+                    Tedarikçiler
+                </span>
+            </a>
             <a href="/arayuz/rapor" class="nav-link {% if aktif_sayfa == 'rapor' %}aktif{% endif %}">
                 <span class="nav-sol">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
@@ -370,9 +419,9 @@
         </main>
     </div>
 
-    {% if eklendi %}
+    {% if eklendi or silindi %}
     <div id="bildirim-toast" class="toast">
-        <span>Kayıt başarıyla sisteme eklendi.</span>
+        <span>{% if silindi %}Kayıt başarıyla silindi.{% else %}Kayıt başarıyla sisteme eklendi.{% endif %}</span>
     </div>
     <script>
         setTimeout(function () {

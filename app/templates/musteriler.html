@@ -33,6 +33,9 @@
         outline: none;
         border-color: var(--primary);
     }
+    .tablo-kapsayici {
+        overflow-x: auto;
+    }
 </style>
 {% endblock %}
 
@@ -45,37 +48,51 @@
     <a href="/arayuz/musteriler/ekle" class="btn-birincil">+ Yeni Müşteri Ekle</a>
 </div>
 
+{% if hata %}
+<div class="uyari-kutu" role="alert">{{ hata }}</div>
+{% endif %}
+
 <div class="kart">
     {% if musteriler %}
     <input type="text" id="musteriArama" class="arama-input" placeholder="Ad soyad, telefon, e-posta veya adres ara...">
 
-    <table id="musteriTablosu">
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Ad Soyad</th>
-                <th>Telefon</th>
-                <th>E-posta</th>
-                <th>Adres</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for musteri in musteriler %}
-            <tr>
-                <td class="sayi-sutun">#{{ musteri.id }}</td>
-                <td>
-                    <div class="musteri-hucre">
-                        <span class="avatar">{{ musteri.ad[0]|upper }}</span>
-                        <strong>{{ musteri.ad }}</strong>
-                    </div>
-                </td>
-                <td class="sayi-sutun">{{ musteri.telefon }}</td>
-                <td>{{ musteri.eposta }}</td>
-                <td>{{ musteri.adres if musteri.adres else "-" }}</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+    <div class="tablo-kapsayici">
+        <table id="musteriTablosu">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Ad Soyad</th>
+                    <th>Telefon</th>
+                    <th>E-posta</th>
+                    <th>Adres</th>
+                    <th>İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for musteri in musteriler %}
+                <tr data-arama="#{{ musteri.id }} {{ musteri.ad }} {{ musteri.telefon }} {{ musteri.eposta }} {{ musteri.adres }}">
+                    <td class="sayi-sutun">#{{ musteri.id }}</td>
+                    <td>
+                        <div class="musteri-hucre">
+                            <span class="avatar">{{ musteri.ad[0]|upper if musteri.ad else '?' }}</span>
+                            <strong>{{ musteri.ad }}</strong>
+                        </div>
+                    </td>
+                    <td class="sayi-sutun">{{ musteri.telefon }}</td>
+                    <td>{{ musteri.eposta }}</td>
+                    <td>{{ musteri.adres if musteri.adres else "-" }}</td>
+                    <td>
+                        <div class="islem-grubu">
+                            <form method="post" action="/arayuz/musteriler/{{ musteri.id }}/sil" class="sil-formu" data-ad="{{ musteri.ad }}">
+                                <button type="submit" class="btn-tehlike btn-kucuk">Sil</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
     {% else %}
     <p style="color: var(--text-muted); margin: 0;">Henüz kayıtlı müşteri bulunmuyor.</p>
     {% endif %}
@@ -86,14 +103,25 @@
 <script>
     const musteriArama = document.getElementById("musteriArama");
     const musteriSatirlar = document.querySelectorAll("#musteriTablosu tbody tr");
+    const silFormlari = document.querySelectorAll(".sil-formu");
 
     if (musteriArama) {
         musteriArama.addEventListener("input", function () {
-            const aranan = musteriArama.value.toLowerCase().trim();
+            const aranan = musteriArama.value.toLocaleLowerCase("tr-TR").trim();
             musteriSatirlar.forEach(function (satir) {
-                satir.style.display = satir.textContent.toLowerCase().includes(aranan) ? "" : "none";
+                const metin = (satir.getAttribute("data-arama") || "").toLocaleLowerCase("tr-TR");
+                satir.style.display = metin.includes(aranan) ? "" : "none";
             });
         });
     }
+
+    silFormlari.forEach(function (form) {
+        form.addEventListener("submit", function (event) {
+            const ad = form.getAttribute("data-ad") || "bu müşteriyi";
+            if (!window.confirm(ad + " kaydını silmek istediğinize emin misiniz?")) {
+                event.preventDefault();
+            }
+        });
+    });
 </script>
 {% endblock %}

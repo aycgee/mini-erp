@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block ekstra_stil %}
+<style>
+    .tedarikci-hucre {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .avatar-tedarikci {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: #e0e7ff;
+        color: #3730a3;
+        font-weight: 700;
+        font-size: 13px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+    .arama-input {
+        padding: 9px 14px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        font-size: 14px;
+        width: 300px;
+        max-width: 100%;
+        margin-bottom: 16px;
+    }
+    .arama-input:focus {
+        outline: none;
+        border-color: var(--primary);
+    }
+    .tablo-kapsayici {
+        overflow-x: auto;
+    }
+</style>
+{% endblock %}
+
+{% block icerik %}
+<div class="sayfa-ust">
+    <div>
+        <h1>{{ baslik }}</h1>
+        <p class="alt-aciklama">Toplam {{ tedarikciler|length }} kayıtlı tedarikçi bulunuyor.</p>
+    </div>
+    <a href="/arayuz/tedarikciler/ekle" class="btn-birincil">+ Yeni Tedarikçi Ekle</a>
+</div>
+
+{% if hata %}
+<div class="uyari-kutu" role="alert">{{ hata }}</div>
+{% endif %}
+
+<div class="kart">
+    {% if tedarikciler %}
+    <input type="text" id="tedarikciArama" class="arama-input" placeholder="Firma adı, telefon, e-posta veya adres ara...">
+
+    <div class="tablo-kapsayici">
+        <table id="tedarikciTablosu">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Tedarikçi Adı</th>
+                    <th>Telefon</th>
+                    <th>E-posta</th>
+                    <th>Adres</th>
+                    <th>İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for tedarikci in tedarikciler %}
+                <tr data-arama="#{{ tedarikci.id }} {{ tedarikci.ad }} {{ tedarikci.telefon }} {{ tedarikci.eposta }} {{ tedarikci.adres }}">
+                    <td class="sayi-sutun">#{{ tedarikci.id }}</td>
+                    <td>
+                        <div class="tedarikci-hucre">
+                            <span class="avatar-tedarikci">{{ tedarikci.ad[0]|upper if tedarikci.ad else '?' }}</span>
+                            <strong>{{ tedarikci.ad }}</strong>
+                        </div>
+                    </td>
+                    <td class="sayi-sutun">{{ tedarikci.telefon }}</td>
+                    <td>{{ tedarikci.eposta }}</td>
+                    <td>{{ tedarikci.adres if tedarikci.adres else "-" }}</td>
+                    <td>
+                        <div class="islem-grubu">
+                            <form method="post" action="/arayuz/tedarikciler/{{ tedarikci.id }}/sil" class="sil-formu" data-ad="{{ tedarikci.ad }}">
+                                <button type="submit" class="btn-tehlike btn-kucuk">Sil</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p style="color: var(--text-muted); margin: 0;">Henüz kayıtlı tedarikçi bulunmuyor.</p>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block ekstra_script %}
+<script>
+    const tedarikciArama = document.getElementById("tedarikciArama");
+    const tedarikciSatirlar = document.querySelectorAll("#tedarikciTablosu tbody tr");
+    const silFormlari = document.querySelectorAll(".sil-formu");
+
+    if (tedarikciArama) {
+        tedarikciArama.addEventListener("input", function () {
+            const aranan = tedarikciArama.value.toLocaleLowerCase("tr-TR").trim();
+            tedarikciSatirlar.forEach(function (satir) {
+                const metin = (satir.getAttribute("data-arama") || "").toLocaleLowerCase("tr-TR");
+                satir.style.display = metin.includes(aranan) ? "" : "none";
+            });
+        });
+    }
+
+    silFormlari.forEach(function (form) {
+        form.addEventListener("submit", function (event) {
+            const ad = form.getAttribute("data-ad") || "bu tedarikçiyi";
+            if (!window.confirm(ad + " kaydını silmek istediğinize emin misiniz?")) {
+                event.preventDefault();
+            }
+        });
+    });
+</script>
+{% endblock %}

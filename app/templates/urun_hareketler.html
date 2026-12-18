@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block ekstra_stil %}
+<style>
+    .ozet-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 16px;
+        margin-bottom: 20px;
+    }
+    .ozet-etiket {
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--text-muted);
+        margin-bottom: 8px;
+    }
+    .ozet-deger {
+        font-size: 24px;
+        font-weight: 700;
+        color: var(--text-main);
+        font-variant-numeric: tabular-nums;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+    .tablo-kapsayici {
+        overflow-x: auto;
+    }
+    .degisim-arti {
+        color: var(--success-text);
+        font-weight: 600;
+    }
+    .degisim-eksi {
+        color: var(--danger-text);
+        font-weight: 600;
+    }
+</style>
+{% endblock %}
+
+{% block icerik %}
+<div class="sayfa-ust">
+    <div>
+        <h1>{{ urun.ad }} — Stok Hareketleri</h1>
+        <p class="alt-aciklama">Ürün ID: #{{ urun.id }} · Kayıtlar işlem sırasına göre listelenmektedir.</p>
+    </div>
+    <a href="/arayuz/urunler" class="btn-ikincil">← Ürün Listesine Dön</a>
+</div>
+
+<div class="ozet-grid">
+    <div class="kart">
+        <div class="ozet-etiket">Mevcut Stok</div>
+        <div class="ozet-deger">
+            <span>{{ urun.stok_adedi }}</span>
+            {% if urun.stok_adedi == 0 %}
+            <span class="rozet rozet-kirmizi">Tükendi</span>
+            {% elif urun.stok_adedi <= 5 %}
+            <span class="rozet rozet-turuncu">Kritik Stok</span>
+            {% else %}
+            <span class="rozet rozet-yesil">Stokta</span>
+            {% endif %}
+        </div>
+    </div>
+    <div class="kart">
+        <div class="ozet-etiket">Birim Fiyat</div>
+        <div class="ozet-deger">{{ "%.2f"|format(urun.fiyat) }} ₺</div>
+    </div>
+    <div class="kart">
+        <div class="ozet-etiket">Toplam Hareket</div>
+        <div class="ozet-deger">{{ hareketler|length }}</div>
+    </div>
+</div>
+
+<div class="kart">
+    {% if hareketler %}
+    <div class="tablo-kapsayici">
+        <table>
+            <thead>
+                <tr>
+                    <th>Kayıt No</th>
+                    <th>İşlem Türü</th>
+                    <th>Değişim</th>
+                    <th>Yeni Stok</th>
+                    <th>Tarih</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for hareket in hareketler %}
+                <tr>
+                    <td class="sayi-sutun">#{{ hareket.id }}</td>
+                    <td>
+                        {% if hareket.degisim > 0 %}
+                        <span class="rozet rozet-yesil">Giriş</span>
+                        {% elif hareket.degisim < 0 %}
+                        <span class="rozet rozet-kirmizi">Çıkış</span>
+                        {% else %}
+                        <span class="rozet rozet-mavi">Değişim Yok</span>
+                        {% endif %}
+                    </td>
+                    <td class="sayi-sutun">
+                        {% if hareket.degisim > 0 %}
+                        <span class="degisim-arti">+{{ hareket.degisim }}</span>
+                        {% elif hareket.degisim < 0 %}
+                        <span class="degisim-eksi">{{ hareket.degisim }}</span>
+                        {% else %}
+                        <span>0</span>
+                        {% endif %}
+                    </td>
+                    <td class="sayi-sutun">{{ hareket.yeni_stok }}</td>
+                    <td class="sayi-sutun">{{ hareket.tarih }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p style="color: var(--text-muted); margin: 0;">Bu ürün için henüz kayıtlı bir stok hareketi bulunmuyor.</p>
+    {% endif %}
+</div>
+{% endblock %}

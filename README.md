@@ -44,10 +44,10 @@ Yapay zekanın önerdiği kodlar çalıştırılıp testlerle doğrulandı, anla
 |---|---|---|
 | `test_urunler.py` | Ürün ve stok işlemleri | 19 |
 | `test_musteri.py`, `test_musteri_dogrulama.py` | Müşteri işlemleri ve doğrulama | 23 |
-| `test_arayuz.py` | Arayüz ve raporlama sayfaları | 14 |
+| `test_arayuz.py` | Arayüz, raporlama ve tedarikçi sayfaları | 29 |
 | `test_siparisler.py` | Sipariş işlemleri, stok düşümü ve silme engeli | 19 |
 | `test_tedarikci.py` | Tedarikçi işlemleri ve doğrulama | 14 |
-| **Toplam** | | **89** |
+| **Toplam** | | **104** |
 
 Ayrıntılar için [test stratejisi](docs/test-strategy.md).
 
@@ -127,14 +127,14 @@ Tedarikçiler SQLite'ta `tedarikciler` tablosunda tutuluyor. Veri erişimi `app/
 ### Arayüz
 
 FastAPI ve Jinja2 ile hazırlanan ERP arayüzüne `http://127.0.0.1:8000/arayuz/` adresinden ulaşılabilir.
-Grafikli kontrol paneli (`/arayuz/`), anlık arama ve stok rozetli ürün listesi (`/arayuz/urunler`), ürün ekleme (`/arayuz/urunler/ekle`), müşteri listesi (`/arayuz/musteriler`), müşteri ekleme (`/arayuz/musteriler/ekle`) ve yazdırılabilir stok raporu (`/arayuz/rapor`) aktiftir; tamamlanmayan modüller "Hazırlanıyor" olarak görünür.
+Tedarikçi KPI kartlı ve grafikli kontrol paneli (`/arayuz/`), anlık arama, stok rozetleri ve silme işlemi içeren ürün listesi (`/arayuz/urunler`), aynı isim ve 1 milyar üst sınır kontrollü ürün ekleme (`/arayuz/urunler/ekle`), ürün bazlı stok hareket geçmişi (`/arayuz/urunler/{id}/hareketler`), anlık arama ve silme işlemi içeren müşteri listesi (`/arayuz/musteriler`), müşteri ekleme (`/arayuz/musteriler/ekle`), tedarikçi listesi ve silme işlemi (`/arayuz/tedarikciler`), aynı e-posta kontrollü tedarikçi ekleme (`/arayuz/tedarikciler/ekle`) ile yazdırılabilir stok raporu (`/arayuz/rapor`) aktiftir. Siparişi olan ürün ve müşteri silinmeye çalışıldığında uyarı gösterilir; arayüzü henüz eklenmeyen sipariş modülü "Hazırlanıyor" olarak görünür.
 
 ## Nasıl çalıştırılır
 
 Windows PowerShell için:
 
 ```
-git clone https://github.com/aycgee/mini-erp.git
+git clone [https://github.com/aycgee/mini-erp.git](https://github.com/aycgee/mini-erp.git)
 cd mini-erp
 python -m venv .venv
 .venv\Scripts\Activate.ps1
