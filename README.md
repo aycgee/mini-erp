@@ -46,8 +46,8 @@ Yapay zekanın önerdiği kodlar çalıştırılıp testlerle doğrulandı, anla
 | `test_musteri.py`, `test_musteri_dogrulama.py` | Müşteri işlemleri ve doğrulama | 23 |
 | `test_arayuz.py` | Arayüz, raporlama, sipariş, tedarikçi, stok ve düzenleme sayfaları | 54 |
 | `test_siparisler.py` | Sipariş işlemleri, stok düşümü ve silme engeli | 19 |
-| `test_tedarikci.py` | Tedarikçi işlemleri ve doğrulama | 14 |
-| **Toplam** | | **129** |
+| `test_tedarikci.py` | Tedarikçi işlemleri ve doğrulama | 15 |
+| **Toplam** | | **130** |
 
 Ayrıntılar için [test stratejisi](docs/test-strategy.md).
 
@@ -96,7 +96,7 @@ Ayar dosyası: `.github/workflows/test.yml`
 | `GET /musteriler/` | Müşterileri listeler |
 | `GET /musteriler/{id}` | Tek müşteri getirir, yoksa `404` |
 | `PUT /musteriler/{id}` | Müşteriyi günceller (id değişmez) |
-| `DELETE /musteriler/{id}` | Müşteriyi siler. Siparişi olan müşteri silinemez, `409`. Silinen id tekrar kullanılmaz, çünkü sipariş modülü bu id'yi kullanacak |
+| `DELETE /musteriler/{id}` | Müşteriyi siler. Siparişi olan müşteri silinemez, `409`. Silinen id tekrar kullanılmaz, çünkü sipariş modülü bu id'yi kullanıyor |
 
 Müşteriler SQLite'ta tutuluyor. Aynı e-postanın tekrar eklenmesini veritabanındaki `UNIQUE` kısıtı da engelliyor, silinen id'nin tekrar kullanılmaması `AUTOINCREMENT` ile sağlanıyor. Veri erişimi `app/routers/musteri.py` içindeki fonksiyonlarda (`kayit_ekle`, `kayitlari_listele`, `id_ile_getir` gibi) toplanmıştır, endpoint'ler bunları çağırır. Ad alanındaki baş ve sondaki boşluklar silinir, yalnızca boşluktan oluşan ad kabul edilmez (`422`). Hata mesajları `app/routers/musteri.py` başında sabit olarak tutulur.
 
@@ -134,7 +134,7 @@ FastAPI ve Jinja2 ile hazırlanan ERP arayüzüne `http://127.0.0.1:8000/arayuz/
 Windows PowerShell için:
 
 ```
-git clone [https://github.com/aycgee/mini-erp.git](https://github.com/aycgee/mini-erp.git)
+git clone https://github.com/aycgee/mini-erp.git
 cd mini-erp
 python -m venv .venv
 .venv\Scripts\Activate.ps1
