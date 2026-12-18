@@ -4,15 +4,18 @@ from fastapi.templating import Jinja2Templates
 from pydantic import ValidationError
 
 from app.database import baglanti
+from app.models.siparis import SiparisDurumGuncelle, SiparisOlustur
 from app.models.tedarikci import TedarikciOlustur
 from app.models.urun import EN_BUYUK_SAYI, UrunOlustur
-from app.routers import musteri, tedarikci, urunler
+from app.routers import musteri, siparis, tedarikci, urunler
 
 router = APIRouter(prefix="/arayuz", tags=["Arayüz"])
 
 templates = Jinja2Templates(directory="app/templates")
 
 EN_BUYUK_SAYI_METIN = f"{EN_BUYUK_SAYI:,}".replace(",", ".")
+SIPARISLER_HTML = "siparisler.html"
+SIPARIS_EKLE_HTML = "siparis_ekle.html"
 
 
 def _urunleri_getir() -> list[dict]:
@@ -21,17 +24,99 @@ def _urunleri_getir() -> list[dict]:
     return [dict(satir) for satir in satirlar]
 
 
+def _siparis_gorunum_listesi() -> list[dict]:
+    siparis_listesi = siparis.kayitlari_listele()
+    musteri_harita = {m.id: m.ad for m in musteri.kayitlari_listele()}
+    urun_harita = {u["id"]: u for u in _urunleri_getir()}
+
+    sonuc = []
+    for kayit in siparis_listesi:
+        urun_bilgi = urun_harita.get(kayit.urun_id)
+        birim_fiyat = urun_bilgi["fiyat"] if urun_bilgi else 0.0
+        urun_ad = urun_bilgi["ad"] if urun_bilgi else f"Ürün #{kayit.urun_id}"
+        sonuc.append(
+            {
+                "id": kayit.id,
+                "musteri_id": kayit.musteri_id,
+                "musteri_ad": musteri_harita.get(
+                    kayit.musteri_id, f"Müşteri #{kayit.musteri_id}"
+                ),
+                "urun_id": kayit.urun_id,
+                "urun_ad": urun_ad,
+                "adet": kayit.adet,
+                "birim_fiyat": birim_fiyat,
+                "toplam_tutar": round(birim_fiyat * kayit.adet, 2),
+                "durum": kayit.durum,
+                "tarih": kayit.tarih.strftime("%d.%m.%Y %H:%M"),
+            }
+        )
+    return sonuc
+
+
+def _siparis_listesi_yaniti(
+    request: Request,
+    *,
+    eklendi: bool = False,
+    guncellendi: bool = False,
+    iptal_edildi: bool = False,
+    hata: str | None = None,
+    status_code: int = 200,
+) -> HTMLResponse:
+    return templates.TemplateResponse(
+        request=request,
+        name=SIPARISLER_HTML,
+        status_code=status_code,
+        context={
+            "baslik": "Sipariş Listesi",
+            "aktif_sayfa": "siparisler",
+            "siparisler": _siparis_gorunum_listesi(),
+            "eklendi": eklendi,
+            "silindi": False,
+            "guncellendi": guncellendi,
+            "iptal_edildi": iptal_edildi,
+            "hata": hata,
+        },
+    )
+
+
+def _siparis_formu_yaniti(
+    request: Request,
+    *,
+    hata: str | None = None,
+    form_veri: dict | None = None,
+    status_code: int = 200,
+) -> HTMLResponse:
+    return templates.TemplateResponse(
+        request=request,
+        name=SIPARIS_EKLE_HTML,
+        status_code=status_code,
+        context={
+            "baslik": "Yeni Sipariş Oluştur",
+            "aktif_sayfa": "siparisler",
+            "musteriler": musteri.kayitlari_listele(),
+            "urunler": _urunleri_getir(),
+            "en_buyuk_sayi": EN_BUYUK_SAYI,
+            "hata": hata,
+            "form_veri": form_veri,
+        },
+    )
+
+
 @router.get("/", response_class=HTMLResponse)
 def ana_sayfa(request: Request):
     urun_listesi = _urunleri_getir()
     musteri_listesi = musteri.kayitlari_listele()
     tedarikci_listesi = tedarikci.kayitlari_listele()
+    siparis_listesi = siparis.kayitlari_listele()
 
     toplam_urun = len(urun_listesi)
     toplam_stok_adedi = sum(u["stok_adedi"] for u in urun_listesi)
     toplam_stok_degeri = sum(u["fiyat"] * u["stok_adedi"] for u in urun_listesi)
     kritik_urunler = [u for u in urun_listesi if u["stok_adedi"] <= 5]
     kritik_stok_sayisi = len(kritik_urunler)
+    bekleyen_siparis_sayisi = sum(
+        1 for kayit in siparis_listesi if kayit.durum == "beklemede"
+    )
 
     tukenen_sayisi = sum(1 for u in urun_listesi if u["stok_adedi"] == 0)
     kritik_aralik_sayisi = sum(1 for u in urun_listesi if 0 < u["stok_adedi"] <= 5)
@@ -57,6 +142,8 @@ def ana_sayfa(request: Request):
             "kritik_stok_sayisi": kritik_stok_sayisi,
             "toplam_musteri": len(musteri_listesi),
             "toplam_tedarikci": len(tedarikci_listesi),
+            "toplam_siparis": len(siparis_listesi),
+            "bekleyen_siparis_sayisi": bekleyen_siparis_sayisi,
             "kritik_urunler": kritik_urunler[:5],
             "grafik_etiketler": grafik_etiketler,
             "grafik_degerler": grafik_degerler,
@@ -297,6 +384,108 @@ def musteri_sil_islem(request: Request, musteri_id: int):
         )
 
     return RedirectResponse(url="/arayuz/musteriler?silindi=1", status_code=303)
+
+
+@router.get("/siparisler", response_class=HTMLResponse)
+def siparisler_sayfasi(
+    request: Request,
+    eklendi: int = 0,
+    guncellendi: int = 0,
+    iptal_edildi: int = 0,
+):
+    return _siparis_listesi_yaniti(
+        request,
+        eklendi=bool(eklendi),
+        guncellendi=bool(guncellendi),
+        iptal_edildi=bool(iptal_edildi),
+    )
+
+
+@router.get("/siparisler/ekle", response_class=HTMLResponse)
+def siparis_ekle_formu(request: Request):
+    return _siparis_formu_yaniti(request)
+
+
+@router.post("/siparisler/ekle", response_class=HTMLResponse)
+def siparis_ekle_kaydet(
+    request: Request,
+    musteri_id: int = Form(...),
+    urun_id: int = Form(...),
+    adet: int = Form(...),
+):
+    form_veri = {"musteri_id": musteri_id, "urun_id": urun_id, "adet": adet}
+    try:
+        yeni_siparis = SiparisOlustur(
+            musteri_id=musteri_id, urun_id=urun_id, adet=adet
+        )
+        siparis.kayit_ekle(yeni_siparis)
+    except ValidationError:
+        return _siparis_formu_yaniti(
+            request,
+            hata=(
+                f"Müşteri, ürün ve adet alanlarını kontrol edin "
+                f"(adet 1 ile {EN_BUYUK_SAYI_METIN} arasında olmalıdır)."
+            ),
+            form_veri=form_veri,
+            status_code=400,
+        )
+    except HTTPException as exc:
+        return _siparis_formu_yaniti(
+            request,
+            hata=exc.detail,
+            form_veri=form_veri,
+            status_code=exc.status_code,
+        )
+
+    return RedirectResponse(url="/arayuz/siparisler?eklendi=1", status_code=303)
+
+
+@router.post("/siparisler/{siparis_id}/durum", response_class=HTMLResponse)
+def siparis_durum_guncelle_islem(
+    request: Request,
+    siparis_id: int,
+    durum: str = Form(...),
+):
+    try:
+        guncelleme = SiparisDurumGuncelle(durum=durum)
+    except ValidationError:
+        return _siparis_listesi_yaniti(
+            request,
+            hata="Geçersiz sipariş durumu seçildi.",
+            status_code=400,
+        )
+
+    try:
+        guncellenen = siparis.durumu_degistir(siparis_id, guncelleme.durum)
+    except HTTPException as exc:
+        return _siparis_listesi_yaniti(
+            request,
+            hata=exc.detail,
+            status_code=exc.status_code,
+        )
+
+    if guncellenen is None:
+        return _siparis_listesi_yaniti(
+            request,
+            hata="Sipariş bulunamadı",
+            status_code=404,
+        )
+
+    parametre = "iptal_edildi=1" if guncelleme.durum == "iptal" else "guncellendi=1"
+    return RedirectResponse(url=f"/arayuz/siparisler?{parametre}", status_code=303)
+
+
+@router.post("/siparisler/{siparis_id}/iptal", response_class=HTMLResponse)
+def siparis_iptal_islem(request: Request, siparis_id: int):
+    sonuc = siparis.durumu_degistir(siparis_id, "iptal")
+    if sonuc is None:
+        return _siparis_listesi_yaniti(
+            request,
+            hata="Sipariş bulunamadı",
+            status_code=404,
+        )
+
+    return RedirectResponse(url="/arayuz/siparisler?iptal_edildi=1", status_code=303)
 
 
 @router.get("/tedarikciler", response_class=HTMLResponse)

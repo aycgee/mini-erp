@@ -1,11 +1,10 @@
 import pytest
-from fastapi import HTTPException
 from fastapi.testclient import TestClient
 
 from app import database
 from app.main import app
 from app.models.urun import EN_BUYUK_SAYI
-from app.routers import musteri, urunler
+from app.routers import musteri
 
 client = TestClient(app)
 
@@ -26,8 +25,9 @@ def test_ana_sayfa_acilir():
     assert "Mini ERP" in cevap.text
     assert "Ürünler" in cevap.text
     assert "Müşteriler" in cevap.text
+    assert "Siparişler" in cevap.text
     assert "Tedarikçiler" in cevap.text
-    assert "Hazırlanıyor" in cevap.text
+    assert "Hazırlanıyor" not in cevap.text
 
 
 def test_urunler_sayfasi_listeler():
@@ -171,19 +171,28 @@ def test_urun_sil_basarili():
     assert "Silinecek Ürün" not in cevap.text
 
 
-def test_siparisi_olan_urun_silinemez_uyarisi(monkeypatch):
-    eklenen = client.post(
+def test_siparisi_olan_urun_silinemez_uyarisi():
+    urun = client.post(
         "/urunler/", json={"ad": "Siparişli Ürün", "fiyat": 50.0, "stok_adedi": 10}
     ).json()
+    musteri_kayit = client.post(
+        "/musteriler/",
+        json={
+            "ad": "Sipariş Müşterisi",
+            "telefon": "05551110022",
+            "eposta": "urunengel@mail.com",
+            "adres": "Hatay",
+        },
+    ).json()
+    client.post(
+        "/siparisler/",
+        json={"musteri_id": musteri_kayit["id"], "urun_id": urun["id"], "adet": 1},
+    )
 
-    def _engelli_sil(_urun_id):
-        raise HTTPException(status_code=409, detail="Siparişi olan ürün silinemez")
-
-    monkeypatch.setattr(urunler, "urun_sil", _engelli_sil)
-    cevap = client.post(f"/arayuz/urunler/{eklenen['id']}/sil")
+    cevap = client.post(f"/arayuz/urunler/{urun['id']}/sil")
 
     assert cevap.status_code == 409
-    assert "Siparişi olan ürün silinemez" in cevap.text
+    assert 'role="alert"' in cevap.text
     assert "Siparişli Ürün" in cevap.text
 
 
@@ -244,8 +253,11 @@ def test_musteri_sil_basarili():
     assert "Silinecek Müşteri" not in cevap.text
 
 
-def test_siparisi_olan_musteri_silinemez_uyarisi(monkeypatch):
-    eklenen = client.post(
+def test_siparisi_olan_musteri_silinemez_uyarisi():
+    urun = client.post(
+        "/urunler/", json={"ad": "Kalemlik", "fiyat": 40.0, "stok_adedi": 8}
+    ).json()
+    musteri_kayit = client.post(
         "/musteriler/",
         json={
             "ad": "Siparişli Müşteri",
@@ -254,13 +266,281 @@ def test_siparisi_olan_musteri_silinemez_uyarisi(monkeypatch):
             "adres": "İskenderun",
         },
     ).json()
+    client.post(
+        "/siparisler/",
+        json={"musteri_id": musteri_kayit["id"], "urun_id": urun["id"], "adet": 2},
+    )
 
-    monkeypatch.setattr(musteri, "siparisi_var_mi", lambda _id: True)
-    cevap = client.post(f"/arayuz/musteriler/{eklenen['id']}/sil")
+    cevap = client.post(f"/arayuz/musteriler/{musteri_kayit['id']}/sil")
 
     assert cevap.status_code == 409
-    assert "Siparişi olan müşteri silinemez" in cevap.text
+    assert 'role="alert"' in cevap.text
     assert "Siparişli Müşteri" in cevap.text
+
+
+def test_siparisler_sayfasi_listeler():
+    urun = client.post(
+        "/urunler/", json={"ad": "Mouse", "fiyat": 150.0, "stok_adedi": 10}
+    ).json()
+    musteri_kayit = client.post(
+        "/musteriler/",
+        json={
+            "ad": "Deniz Aydın",
+            "telefon": "05553334455",
+            "eposta": "deniz@mail.com",
+            "adres": "Hatay",
+        },
+    ).json()
+    client.post(
+        "/siparisler/",
+        json={"musteri_id": musteri_kayit["id"], "urun_id": urun["id"], "adet": 2},
+    )
+
+    cevap = client.get("/arayuz/siparisler")
+
+    assert cevap.status_code == 200
+    assert "text/html" in cevap.headers["content-type"]
+    assert "Deniz Aydın" in cevap.text
+    assert "Mouse" in cevap.text
+    assert "300.00" in cevap.text
+    assert "Beklemede" in cevap.text
+
+
+def test_siparis_ekle_formu_acilir():
+    client.post("/urunler/", json={"ad": "Monitör", "fiyat": 3000.0, "stok_adedi": 4})
+    client.post(
+        "/musteriler/",
+        json={
+            "ad": "Caner Kurt",
+            "telefon": "05554445566",
+            "eposta": "caner@mail.com",
+            "adres": "Adana",
+        },
+    )
+
+    cevap = client.get("/arayuz/siparisler/ekle")
+
+    assert cevap.status_code == 200
+    assert "text/html" in cevap.headers["content-type"]
+    assert "Yeni Sipariş Oluştur" in cevap.text
+    assert "Monitör" in cevap.text
+    assert "Caner Kurt" in cevap.text
+
+
+def test_siparis_ekle_formu_kaydeder_ve_stogu_duser():
+    urun = client.post(
+        "/urunler/", json={"ad": "Klavye", "fiyat": 400.0, "stok_adedi": 10}
+    ).json()
+    musteri_kayit = client.post(
+        "/musteriler/",
+        json={
+            "ad": "Selin Test",
+            "telefon": "05556667788",
+            "eposta": "selintest@mail.com",
+            "adres": "İskenderun",
+        },
+    ).json()
+
+    cevap = client.post(
+        "/arayuz/siparisler/ekle",
+        data={
+            "musteri_id": musteri_kayit["id"],
+            "urun_id": urun["id"],
+            "adet": 3,
+        },
+    )
+
+    assert cevap.status_code == 200
+    assert "Kayıt başarıyla sisteme eklendi." in cevap.text
+    assert "Selin Test" in cevap.text
+    assert "Klavye" in cevap.text
+    assert client.get(f"/urunler/{urun['id']}").json()["stok_adedi"] == 7
+
+
+def test_siparis_ekle_yetersiz_stok_hata_verir():
+    urun = client.post(
+        "/urunler/", json={"ad": "Az Stoklu Ürün", "fiyat": 90.0, "stok_adedi": 2}
+    ).json()
+    musteri_kayit = client.post(
+        "/musteriler/",
+        json={
+            "ad": "Ece Demir",
+            "telefon": "05557778899",
+            "eposta": "ece@mail.com",
+            "adres": "Hatay",
+        },
+    ).json()
+
+    cevap = client.post(
+        "/arayuz/siparisler/ekle",
+        data={
+            "musteri_id": musteri_kayit["id"],
+            "urun_id": urun["id"],
+            "adet": 5,
+        },
+    )
+
+    assert cevap.status_code == 400
+    assert 'role="alert"' in cevap.text
+    assert client.get(f"/urunler/{urun['id']}").json()["stok_adedi"] == 2
+
+
+def test_siparis_ekle_gecersiz_adet_hata_verir():
+    urun = client.post(
+        "/urunler/", json={"ad": "Kalem Seti", "fiyat": 50.0, "stok_adedi": 5}
+    ).json()
+    musteri_kayit = client.post(
+        "/musteriler/",
+        json={
+            "ad": "Berk Kaya",
+            "telefon": "05558889900",
+            "eposta": "berk@mail.com",
+            "adres": "Hatay",
+        },
+    ).json()
+
+    cevap_sifir = client.post(
+        "/arayuz/siparisler/ekle",
+        data={"musteri_id": musteri_kayit["id"], "urun_id": urun["id"], "adet": 0},
+    )
+    cevap_ust = client.post(
+        "/arayuz/siparisler/ekle",
+        data={
+            "musteri_id": musteri_kayit["id"],
+            "urun_id": urun["id"],
+            "adet": EN_BUYUK_SAYI + 1,
+        },
+    )
+
+    assert cevap_sifir.status_code == 400
+    assert "1.000.000.000" in cevap_sifir.text
+    assert cevap_ust.status_code == 400
+    assert "1.000.000.000" in cevap_ust.text
+
+
+def test_siparis_ekle_olmayan_kayit_404_verir():
+    cevap = client.post(
+        "/arayuz/siparisler/ekle",
+        data={"musteri_id": 9999, "urun_id": 9999, "adet": 1},
+    )
+
+    assert cevap.status_code == 404
+    assert "Müşteri bulunamadı" in cevap.text
+
+
+def test_siparis_durum_guncelle_onaylandi_ve_iptal_stok_iadesi():
+    urun = client.post(
+        "/urunler/", json={"ad": "Kulaklık", "fiyat": 200.0, "stok_adedi": 5}
+    ).json()
+    musteri_kayit = client.post(
+        "/musteriler/",
+        json={
+            "ad": "Arda Yılmaz",
+            "telefon": "05559990011",
+            "eposta": "arda@mail.com",
+            "adres": "Hatay",
+        },
+    ).json()
+    siparis_kayit = client.post(
+        "/siparisler/",
+        json={"musteri_id": musteri_kayit["id"], "urun_id": urun["id"], "adet": 2},
+    ).json()
+
+    cevap_onay = client.post(
+        f"/arayuz/siparisler/{siparis_kayit['id']}/durum",
+        data={"durum": "onaylandı"},
+    )
+    assert cevap_onay.status_code == 200
+    assert "Sipariş durumu güncellendi." in cevap_onay.text
+    assert "Onaylandı" in cevap_onay.text
+
+    cevap_iptal = client.post(f"/arayuz/siparisler/{siparis_kayit['id']}/iptal")
+    assert cevap_iptal.status_code == 200
+    assert "Sipariş iptal edildi ve stok geri eklendi." in cevap_iptal.text
+    assert "İptal" in cevap_iptal.text
+    assert client.get(f"/urunler/{urun['id']}").json()["stok_adedi"] == 5
+
+
+def test_iptal_edilmis_siparis_guncellenemez_uyarisi():
+    urun = client.post(
+        "/urunler/", json={"ad": "Kablo", "fiyat": 30.0, "stok_adedi": 6}
+    ).json()
+    musteri_kayit = client.post(
+        "/musteriler/",
+        json={
+            "ad": "Mina Şahin",
+            "telefon": "05552223344",
+            "eposta": "mina@mail.com",
+            "adres": "İskenderun",
+        },
+    ).json()
+    siparis_kayit = client.post(
+        "/siparisler/",
+        json={"musteri_id": musteri_kayit["id"], "urun_id": urun["id"], "adet": 1},
+    ).json()
+    client.post(f"/arayuz/siparisler/{siparis_kayit['id']}/iptal")
+
+    cevap = client.post(
+        f"/arayuz/siparisler/{siparis_kayit['id']}/durum",
+        data={"durum": "onaylandı"},
+    )
+
+    assert cevap.status_code == 400
+    assert "İptal edilmiş sipariş güncellenemez" in cevap.text
+
+
+def test_siparis_gecersiz_durum_400_verir():
+    urun = client.post(
+        "/urunler/", json={"ad": "Priz", "fiyat": 80.0, "stok_adedi": 4}
+    ).json()
+    musteri_kayit = client.post(
+        "/musteriler/",
+        json={
+            "ad": "Kerem Arslan",
+            "telefon": "05553332211",
+            "eposta": "kerem@mail.com",
+            "adres": "Hatay",
+        },
+    ).json()
+    siparis_kayit = client.post(
+        "/siparisler/",
+        json={"musteri_id": musteri_kayit["id"], "urun_id": urun["id"], "adet": 1},
+    ).json()
+
+    cevap = client.post(
+        f"/arayuz/siparisler/{siparis_kayit['id']}/durum",
+        data={"durum": "gecersiz"},
+    )
+
+    assert cevap.status_code == 400
+    assert "Geçersiz sipariş durumu seçildi." in cevap.text
+
+
+def test_ana_sayfa_siparis_kpi_gosterir():
+    urun = client.post(
+        "/urunler/", json={"ad": "USB Bellek", "fiyat": 120.0, "stok_adedi": 10}
+    ).json()
+    musteri_kayit = client.post(
+        "/musteriler/",
+        json={
+            "ad": "Ceyda Koç",
+            "telefon": "05554446677",
+            "eposta": "ceyda@mail.com",
+            "adres": "Hatay",
+        },
+    ).json()
+    client.post(
+        "/siparisler/",
+        json={"musteri_id": musteri_kayit["id"], "urun_id": urun["id"], "adet": 1},
+    )
+
+    cevap = client.get("/arayuz/")
+
+    assert cevap.status_code == 200
+    assert "Toplam Sipariş" in cevap.text
+    assert "1 bekleyen sipariş" in cevap.text
+    assert "Sipariş Yönetimi" in cevap.text
+    assert "/arayuz/siparisler" in cevap.text
 
 
 def test_tedarikciler_sayfasi_listeler():

@@ -1,0 +1,464 @@
+{% extends "base.html" %}
+
+{% block ekstra_stil %}
+<style>
+    .modul-baslik-kart {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 18px;
+        padding: 22px 24px;
+        margin-bottom: 18px;
+        box-shadow: var(--shadow-card);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+    }
+    .modul-baslik-sol {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        min-width: 0;
+    }
+    .modul-buyuk-ikon {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        background: var(--teal-bg);
+        color: #0f766e;
+        border: 1px solid var(--teal-border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+    .modul-buyuk-ikon svg {
+        width: 22px;
+        height: 22px;
+    }
+    .baslik-satir {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+    .ozet-serit {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+        margin-bottom: 18px;
+    }
+    .mini-kpi {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 14px;
+        padding: 15px 18px;
+        box-shadow: var(--shadow-xs);
+    }
+    .mini-kpi-etiket {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text-muted);
+        margin-bottom: 6px;
+    }
+    .mini-kpi-deger {
+        font-size: 22px;
+        font-weight: 800;
+        letter-spacing: -0.025em;
+        color: var(--text-main);
+        font-variant-numeric: tabular-nums;
+        overflow-wrap: anywhere;
+    }
+    .mini-kpi-deger.vurgu-turuncu {
+        color: #b45309;
+    }
+    .mini-kpi-deger.vurgu-yesil {
+        color: #047857;
+    }
+    .mini-kpi-deger.vurgu-kirmizi {
+        color: #b91c1c;
+    }
+    .para-birimi {
+        margin-left: 4px;
+        font-size: 0.78em;
+        font-weight: 700;
+        color: var(--text-secondary);
+    }
+    .filtre-cubugu {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 16px;
+        flex-wrap: wrap;
+    }
+    .arama-sol {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+    .arama-kutu {
+        position: relative;
+        width: 280px;
+        max-width: 100%;
+    }
+    .arama-ikon {
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 16px;
+        height: 16px;
+        color: var(--text-muted);
+        pointer-events: none;
+    }
+    .arama-input {
+        width: 100%;
+        padding: 10px 14px 10px 38px;
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-md);
+        background: var(--bg-subtle);
+        color: var(--text-main);
+        font-family: inherit;
+        font-size: 13.5px;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+    .arama-input:focus {
+        outline: none;
+        background: var(--bg-card);
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+    .sonuc-sayisi {
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--text-muted);
+        white-space: nowrap;
+    }
+    .filtre-grup {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        padding: 4px;
+        border-radius: 12px;
+        background: var(--bg-subtle);
+        border: 1px solid var(--border-color);
+    }
+    .filtre-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 12px;
+        border-radius: 8px;
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--text-secondary);
+        font-family: inherit;
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .filtre-btn:hover {
+        color: var(--text-main);
+        background: rgba(15, 23, 42, 0.05);
+    }
+    .filtre-btn:focus-visible {
+        outline: 2px solid var(--primary);
+        outline-offset: 2px;
+    }
+    .filtre-btn.aktif {
+        background: var(--bg-sidebar);
+        color: #ffffff;
+        box-shadow: var(--shadow-xs);
+    }
+    .filtre-sayi {
+        padding: 1px 6px;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.08);
+        font-size: 11px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+    }
+    .filtre-btn.aktif .filtre-sayi {
+        background: rgba(255, 255, 255, 0.18);
+        color: #ffffff;
+    }
+    .tablo-kapsayici {
+        overflow-x: auto;
+    }
+    .id-etiket {
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--text-muted);
+    }
+    .urun-link {
+        color: var(--text-main);
+        text-decoration: none;
+    }
+    .urun-link:hover {
+        color: var(--primary-deep);
+        text-decoration: underline;
+    }
+    .islem-kapali {
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--text-muted);
+    }
+    .bos-filtre {
+        margin-top: 14px;
+        min-height: 180px;
+    }
+    .bos-filtre-btn {
+        margin-top: 2px;
+    }
+    @media (max-width: 960px) {
+        .ozet-serit {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+    @media (max-width: 560px) {
+        .ozet-serit {
+            grid-template-columns: 1fr;
+        }
+        .arama-kutu {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block icerik %}
+{% set sayac = namespace(beklemede=0, onaylandi=0, iptal=0, aktif_tutar=0.0) %}
+{% for siparis in siparisler %}
+    {% if siparis.durum == 'beklemede' %}
+        {% set sayac.beklemede = sayac.beklemede + 1 %}
+        {% set sayac.aktif_tutar = sayac.aktif_tutar + siparis.toplam_tutar %}
+    {% elif siparis.durum == 'onaylandı' %}
+        {% set sayac.onaylandi = sayac.onaylandi + 1 %}
+        {% set sayac.aktif_tutar = sayac.aktif_tutar + siparis.toplam_tutar %}
+    {% else %}
+        {% set sayac.iptal = sayac.iptal + 1 %}
+    {% endif %}
+{% endfor %}
+
+<section class="modul-baslik-kart" aria-label="Sipariş yönetimi başlığı">
+    <div class="modul-baslik-sol">
+        <div class="modul-buyuk-ikon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+        </div>
+        <div>
+            <div class="baslik-satir">
+                <h1>{{ baslik }}</h1>
+                <span class="rozet rozet-turkuaz">{{ siparisler|length }} sipariş</span>
+            </div>
+            <p class="alt-aciklama">Sipariş durumlarını takip edin, onaylayın veya iptal edip stoğu geri yükleyin.</p>
+        </div>
+    </div>
+    <a href="/arayuz/siparisler/ekle" class="btn-birincil">+ Yeni Sipariş Oluştur</a>
+</section>
+
+{% if hata %}
+<div class="uyari-kutu" role="alert">{{ hata }}</div>
+{% endif %}
+
+{% if siparisler %}
+<section class="ozet-serit" aria-label="Sipariş özeti">
+    <div class="mini-kpi">
+        <div class="mini-kpi-etiket">Aktif Sipariş Tutarı</div>
+        <div class="mini-kpi-deger">{{ "%.2f"|format(sayac.aktif_tutar) }}<span class="para-birimi">₺</span></div>
+    </div>
+    <div class="mini-kpi">
+        <div class="mini-kpi-etiket">Beklemede</div>
+        <div class="mini-kpi-deger vurgu-turuncu">{{ sayac.beklemede }}</div>
+    </div>
+    <div class="mini-kpi">
+        <div class="mini-kpi-etiket">Onaylandı</div>
+        <div class="mini-kpi-deger vurgu-yesil">{{ sayac.onaylandi }}</div>
+    </div>
+    <div class="mini-kpi">
+        <div class="mini-kpi-etiket">İptal Edildi</div>
+        <div class="mini-kpi-deger vurgu-kirmizi">{{ sayac.iptal }}</div>
+    </div>
+</section>
+{% endif %}
+
+<div class="kart">
+    {% if siparisler %}
+    <div class="filtre-cubugu">
+        <div class="arama-sol">
+            <div class="arama-kutu">
+                <svg class="arama-ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="search" id="siparisArama" class="arama-input" placeholder="ID, müşteri veya ürün ara..." aria-label="Sipariş ara">
+            </div>
+            <span class="sonuc-sayisi" id="siparisSonucSayisi" aria-live="polite">{{ siparisler|length }} kayıt gösteriliyor</span>
+        </div>
+        <div class="filtre-grup" role="group" aria-label="Sipariş durum filtreleri">
+            <button type="button" class="filtre-btn aktif" data-durum="tumu" aria-pressed="true">Tümü <span class="filtre-sayi">{{ siparisler|length }}</span></button>
+            <button type="button" class="filtre-btn" data-durum="beklemede" aria-pressed="false">Beklemede <span class="filtre-sayi">{{ sayac.beklemede }}</span></button>
+            <button type="button" class="filtre-btn" data-durum="onaylandı" aria-pressed="false">Onaylandı <span class="filtre-sayi">{{ sayac.onaylandi }}</span></button>
+            <button type="button" class="filtre-btn" data-durum="iptal" aria-pressed="false">İptal <span class="filtre-sayi">{{ sayac.iptal }}</span></button>
+        </div>
+    </div>
+
+    <div class="tablo-kapsayici">
+        <table id="siparisTablosu">
+            <thead>
+                <tr>
+                    <th scope="col">ID</th>
+                    <th scope="col">Müşteri</th>
+                    <th scope="col">Ürün</th>
+                    <th scope="col">Adet</th>
+                    <th scope="col">Toplam Tutar</th>
+                    <th scope="col">Tarih</th>
+                    <th scope="col">Durum</th>
+                    <th scope="col">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for siparis in siparisler %}
+                <tr data-durum="{{ siparis.durum }}" data-arama="#{{ siparis.id }} {{ siparis.musteri_ad }} {{ siparis.urun_ad }} {{ siparis.durum }}">
+                    <td class="sayi-sutun id-etiket">#{{ siparis.id }}</td>
+                    <td><strong>{{ siparis.musteri_ad }}</strong></td>
+                    <td>
+                        <a href="/arayuz/urunler/{{ siparis.urun_id }}/hareketler" class="urun-link">{{ siparis.urun_ad }}</a>
+                    </td>
+                    <td class="sayi-sutun">{{ siparis.adet }}</td>
+                    <td class="sayi-sutun"><strong>{{ "%.2f"|format(siparis.toplam_tutar) }}</strong><span class="para-birimi">₺</span></td>
+                    <td class="sayi-sutun">{{ siparis.tarih }}</td>
+                    <td>
+                        {% if siparis.durum == 'onaylandı' %}
+                        <span class="rozet rozet-yesil">Onaylandı</span>
+                        {% elif siparis.durum == 'iptal' %}
+                        <span class="rozet rozet-kirmizi">İptal</span>
+                        {% else %}
+                        <span class="rozet rozet-turuncu">Beklemede</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if siparis.durum == 'iptal' %}
+                        <span class="islem-kapali">İşlem kapalı</span>
+                        {% else %}
+                        <div class="islem-grubu">
+                            {% if siparis.durum == 'beklemede' %}
+                            <form method="post" action="/arayuz/siparisler/{{ siparis.id }}/durum">
+                                <input type="hidden" name="durum" value="onaylandı">
+                                <button type="submit" class="btn-ikincil btn-kucuk">Onayla</button>
+                            </form>
+                            {% else %}
+                            <form method="post" action="/arayuz/siparisler/{{ siparis.id }}/durum">
+                                <input type="hidden" name="durum" value="beklemede">
+                                <button type="submit" class="btn-ikincil btn-kucuk">Beklet</button>
+                            </form>
+                            {% endif %}
+                            <form method="post" action="/arayuz/siparisler/{{ siparis.id }}/iptal" class="iptal-formu" data-id="#{{ siparis.id }}">
+                                <button type="submit" class="btn-tehlike btn-kucuk">İptal Et</button>
+                            </form>
+                        </div>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div id="siparisBosFiltre" class="bos-durum bos-filtre" hidden>
+        <div class="bos-ikon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </div>
+        <strong>Eşleşen sipariş bulunamadı</strong>
+        <p>Arama terimini değiştirin veya durum filtresini temizleyin.</p>
+        <button type="button" id="siparisFiltreSifirla" class="btn-ikincil btn-kucuk bos-filtre-btn">Filtreleri Temizle</button>
+    </div>
+    {% else %}
+    <div class="bos-durum">
+        <div class="bos-ikon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+        </div>
+        <strong>Henüz kayıtlı sipariş bulunmuyor</strong>
+        <p>İlk siparişi oluşturduğunuzda ürün stoğu otomatik düşülerek burada listelenir.</p>
+        <a href="/arayuz/siparisler/ekle" class="btn-birincil btn-kucuk">+ Yeni Sipariş Oluştur</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block ekstra_script %}
+<script>
+    const aramaInput = document.getElementById("siparisArama");
+    const filtreBtnler = document.querySelectorAll(".filtre-btn");
+    const satirlar = document.querySelectorAll("#siparisTablosu tbody tr");
+    const sonucSayisi = document.getElementById("siparisSonucSayisi");
+    const bosFiltre = document.getElementById("siparisBosFiltre");
+    const filtreSifirla = document.getElementById("siparisFiltreSifirla");
+    const iptalFormlari = document.querySelectorAll(".iptal-formu");
+    let seciliDurum = "tumu";
+
+    const aktifBtnGuncelle = (seciliBtn) => {
+        for (const btn of filtreBtnler) {
+            const aktifMi = btn === seciliBtn;
+            btn.classList.toggle("aktif", aktifMi);
+            btn.setAttribute("aria-pressed", String(aktifMi));
+        }
+    };
+
+    const tabloyuFiltrele = () => {
+        const aranan = (aramaInput ? aramaInput.value : "").toLocaleLowerCase("tr-TR").trim();
+        let gorunen = 0;
+
+        for (const satir of satirlar) {
+            const metin = (satir.getAttribute("data-arama") || "").toLocaleLowerCase("tr-TR");
+            const durum = satir.getAttribute("data-durum");
+            const uygun = metin.includes(aranan) && (seciliDurum === "tumu" || durum === seciliDurum);
+            satir.hidden = !uygun;
+            if (uygun) {
+                gorunen += 1;
+            }
+        }
+
+        if (sonucSayisi) {
+            sonucSayisi.textContent = gorunen + " kayıt gösteriliyor";
+        }
+        if (bosFiltre) {
+            bosFiltre.hidden = gorunen > 0;
+        }
+    };
+
+    if (aramaInput) {
+        aramaInput.addEventListener("input", tabloyuFiltrele);
+    }
+
+    for (const btn of filtreBtnler) {
+        btn.addEventListener("click", () => {
+            aktifBtnGuncelle(btn);
+            seciliDurum = btn.getAttribute("data-durum") || "tumu";
+            tabloyuFiltrele();
+        });
+    }
+
+    if (filtreSifirla) {
+        filtreSifirla.addEventListener("click", () => {
+            if (aramaInput) {
+                aramaInput.value = "";
+            }
+            seciliDurum = "tumu";
+            if (filtreBtnler.length > 0) {
+                aktifBtnGuncelle(filtreBtnler[0]);
+            }
+            tabloyuFiltrele();
+        });
+    }
+
+    for (const form of iptalFormlari) {
+        form.addEventListener("submit", (event) => {
+            const siparisNo = form.getAttribute("data-id") || "bu siparişi";
+            if (!globalThis.confirm(siparisNo + " numaralı siparişi iptal edip stoğu geri eklemek istediğinize emin misiniz?")) {
+                event.preventDefault();
+            }
+        });
+    }
+</script>
+{% endblock %}
