@@ -2,85 +2,246 @@
 
 {% block ekstra_stil %}
 <style>
-    .musteri-hucre {
+    .modul-baslik-kart {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 18px;
+        padding: 22px 24px;
+        margin-bottom: 18px;
+        box-shadow: var(--shadow-card);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+    }
+    .modul-baslik-sol {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        min-width: 0;
+    }
+    .modul-buyuk-ikon {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        background: var(--purple-bg);
+        color: #6d28d9;
+        border: 1px solid var(--purple-border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+    .modul-buyuk-ikon svg {
+        width: 22px;
+        height: 22px;
+    }
+    .baslik-satir {
         display: flex;
         align-items: center;
         gap: 10px;
+        flex-wrap: wrap;
+    }
+    .ozet-serit {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+        margin-bottom: 18px;
+    }
+    .mini-kpi {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 14px;
+        padding: 15px 18px;
+        box-shadow: var(--shadow-xs);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+    }
+    .mini-kpi-etiket {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-muted);
+    }
+    .mini-kpi-deger {
+        font-size: 24px;
+        font-weight: 800;
+        letter-spacing: -0.025em;
+        color: var(--text-main);
+        font-variant-numeric: tabular-nums;
+    }
+    .filtre-cubugu {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 16px;
+        flex-wrap: wrap;
+    }
+    .arama-kutu {
+        position: relative;
+        width: 340px;
+        max-width: 100%;
+    }
+    .arama-ikon {
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 16px;
+        height: 16px;
+        color: var(--text-muted);
+        pointer-events: none;
+    }
+    .arama-input {
+        width: 100%;
+        padding: 10px 14px 10px 38px;
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-md);
+        background: var(--bg-subtle);
+        color: var(--text-main);
+        font-family: inherit;
+        font-size: 13.5px;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+    .arama-input:focus {
+        outline: none;
+        background: var(--bg-card);
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+    .sonuc-sayisi {
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--text-muted);
+        white-space: nowrap;
+    }
+    .musteri-hucre {
+        display: flex;
+        align-items: center;
+        gap: 11px;
     }
     .avatar {
-        width: 32px;
-        height: 32px;
+        width: 34px;
+        height: 34px;
         border-radius: 50%;
-        background: #dbeafe;
-        color: #1d4ed8;
-        font-weight: 700;
+        background: var(--purple-bg);
+        color: var(--purple-text);
+        border: 1px solid var(--purple-border);
+        font-weight: 800;
         font-size: 13px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
         flex-shrink: 0;
     }
-    .arama-input {
-        padding: 9px 14px;
-        border: 1px solid #cbd5e1;
-        border-radius: 8px;
-        font-size: 14px;
-        width: 300px;
-        max-width: 100%;
-        margin-bottom: 16px;
+    .id-etiket {
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--text-muted);
     }
-    .arama-input:focus {
-        outline: none;
-        border-color: var(--primary);
+    .adres-bos {
+        color: var(--text-muted);
     }
     .tablo-kapsayici {
         overflow-x: auto;
+    }
+    .bos-filtre {
+        margin-top: 14px;
+        min-height: 180px;
+    }
+    .bos-filtre-btn {
+        margin-top: 2px;
+    }
+    @media (max-width: 640px) {
+        .ozet-serit {
+            grid-template-columns: 1fr;
+        }
+        .arama-kutu {
+            width: 100%;
+        }
     }
 </style>
 {% endblock %}
 
 {% block icerik %}
-<div class="sayfa-ust">
-    <div>
-        <h1>{{ baslik }}</h1>
-        <p class="alt-aciklama">Toplam {{ musteriler|length }} kayıtlı müşteri bulunuyor.</p>
+{% set sayac = namespace(adresli=0) %}
+{% for musteri in musteriler %}
+    {% if musteri.adres and musteri.adres|trim %}
+        {% set sayac.adresli = sayac.adresli + 1 %}
+    {% endif %}
+{% endfor %}
+
+<section class="modul-baslik-kart" aria-label="Müşteri yönetimi başlığı">
+    <div class="modul-baslik-sol">
+        <div class="modul-buyuk-ikon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <div>
+            <div class="baslik-satir">
+                <h1>{{ baslik }}</h1>
+                <span class="rozet rozet-mor">{{ musteriler|length }} kayıt</span>
+            </div>
+            <p class="alt-aciklama">Kayıtlı cari hesapları arayın, iletişim bilgilerini görüntüleyin ve yeni müşteri ekleyin.</p>
+        </div>
     </div>
     <a href="/arayuz/musteriler/ekle" class="btn-birincil">+ Yeni Müşteri Ekle</a>
-</div>
+</section>
 
 {% if hata %}
 <div class="uyari-kutu" role="alert">{{ hata }}</div>
 {% endif %}
 
+{% if musteriler %}
+<section class="ozet-serit" aria-label="Müşteri özeti">
+    <div class="mini-kpi">
+        <span class="mini-kpi-etiket">Toplam Kayıtlı Müşteri</span>
+        <span class="mini-kpi-deger">{{ musteriler|length }}</span>
+    </div>
+    <div class="mini-kpi">
+        <span class="mini-kpi-etiket">Adres Bilgisi Girilen</span>
+        <span class="mini-kpi-deger">{{ sayac.adresli }}</span>
+    </div>
+</section>
+{% endif %}
+
 <div class="kart">
     {% if musteriler %}
-    <input type="text" id="musteriArama" class="arama-input" placeholder="Ad soyad, telefon, e-posta veya adres ara...">
+    <div class="filtre-cubugu">
+        <div class="arama-kutu">
+            <svg class="arama-ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="musteriArama" class="arama-input" placeholder="Ad soyad, telefon, e-posta veya adres ara..." aria-label="Müşteri ara">
+        </div>
+        <span class="sonuc-sayisi" id="musteriSonucSayisi" aria-live="polite">{{ musteriler|length }} kayıt gösteriliyor</span>
+    </div>
 
     <div class="tablo-kapsayici">
         <table id="musteriTablosu">
             <thead>
                 <tr>
-                    <th>ID</th>
-                    <th>Ad Soyad</th>
-                    <th>Telefon</th>
-                    <th>E-posta</th>
-                    <th>Adres</th>
-                    <th>İşlemler</th>
+                    <th scope="col">ID</th>
+                    <th scope="col">Ad Soyad</th>
+                    <th scope="col">Telefon</th>
+                    <th scope="col">E-posta</th>
+                    <th scope="col">Adres</th>
+                    <th scope="col">İşlemler</th>
                 </tr>
             </thead>
             <tbody>
                 {% for musteri in musteriler %}
-                <tr data-arama="#{{ musteri.id }} {{ musteri.ad }} {{ musteri.telefon }} {{ musteri.eposta }} {{ musteri.adres }}">
-                    <td class="sayi-sutun">#{{ musteri.id }}</td>
+                <tr data-arama="#{{ musteri.id }} {{ musteri.ad }} {{ musteri.telefon }} {{ musteri.eposta }} {{ musteri.adres if musteri.adres else '' }}">
+                    <td class="sayi-sutun id-etiket">#{{ musteri.id }}</td>
                     <td>
                         <div class="musteri-hucre">
-                            <span class="avatar">{{ musteri.ad[0]|upper if musteri.ad else '?' }}</span>
+                            <span class="avatar" aria-hidden="true">{{ musteri.ad[0]|upper if musteri.ad else '?' }}</span>
                             <strong>{{ musteri.ad }}</strong>
                         </div>
                     </td>
                     <td class="sayi-sutun">{{ musteri.telefon }}</td>
                     <td>{{ musteri.eposta }}</td>
-                    <td>{{ musteri.adres if musteri.adres else "-" }}</td>
+                    <td class="{% if not musteri.adres %}adres-bos{% endif %}">{{ musteri.adres if musteri.adres else "-" }}</td>
                     <td>
                         <div class="islem-grubu">
                             <form method="post" action="/arayuz/musteriler/{{ musteri.id }}/sil" class="sil-formu" data-ad="{{ musteri.ad }}">
@@ -93,8 +254,24 @@
             </tbody>
         </table>
     </div>
+
+    <div id="musteriBosFiltre" class="bos-durum bos-filtre" hidden>
+        <div class="bos-ikon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </div>
+        <strong>Eşleşen müşteri bulunamadı</strong>
+        <p>Farklı bir ad, telefon, e-posta veya adres terimiyle tekrar arayın.</p>
+        <button type="button" id="musteriAramaTemizle" class="btn-ikincil btn-kucuk bos-filtre-btn">Aramayı Temizle</button>
+    </div>
     {% else %}
-    <p style="color: var(--text-muted); margin: 0;">Henüz kayıtlı müşteri bulunmuyor.</p>
+    <div class="bos-durum">
+        <div class="bos-ikon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+        </div>
+        <strong>Henüz kayıtlı müşteri bulunmuyor</strong>
+        <p>Cari hesap takibine başlamak için ilk müşteriyi sisteme ekleyin.</p>
+        <a href="/arayuz/musteriler/ekle" class="btn-birincil btn-kucuk">+ Yeni Müşteri Ekle</a>
+    </div>
     {% endif %}
 </div>
 {% endblock %}
@@ -103,25 +280,52 @@
 <script>
     const musteriArama = document.getElementById("musteriArama");
     const musteriSatirlar = document.querySelectorAll("#musteriTablosu tbody tr");
+    const sonucSayisi = document.getElementById("musteriSonucSayisi");
+    const bosFiltre = document.getElementById("musteriBosFiltre");
+    const aramaTemizle = document.getElementById("musteriAramaTemizle");
     const silFormlari = document.querySelectorAll(".sil-formu");
 
+    const musterileriFiltrele = () => {
+        const aranan = (musteriArama ? musteriArama.value : "").toLocaleLowerCase("tr-TR").trim();
+        let gorunen = 0;
+
+        for (const satir of musteriSatirlar) {
+            const metin = (satir.getAttribute("data-arama") || "").toLocaleLowerCase("tr-TR");
+            const uygun = metin.includes(aranan);
+            satir.hidden = !uygun;
+            if (uygun) {
+                gorunen += 1;
+            }
+        }
+
+        if (sonucSayisi) {
+            sonucSayisi.textContent = gorunen + " kayıt gösteriliyor";
+        }
+        if (bosFiltre) {
+            bosFiltre.hidden = gorunen > 0;
+        }
+    };
+
     if (musteriArama) {
-        musteriArama.addEventListener("input", function () {
-            const aranan = musteriArama.value.toLocaleLowerCase("tr-TR").trim();
-            musteriSatirlar.forEach(function (satir) {
-                const metin = (satir.getAttribute("data-arama") || "").toLocaleLowerCase("tr-TR");
-                satir.style.display = metin.includes(aranan) ? "" : "none";
-            });
+        musteriArama.addEventListener("input", musterileriFiltrele);
+    }
+
+    if (aramaTemizle) {
+        aramaTemizle.addEventListener("click", () => {
+            if (musteriArama) {
+                musteriArama.value = "";
+            }
+            musterileriFiltrele();
         });
     }
 
-    silFormlari.forEach(function (form) {
-        form.addEventListener("submit", function (event) {
+    for (const form of silFormlari) {
+        form.addEventListener("submit", (event) => {
             const ad = form.getAttribute("data-ad") || "bu müşteriyi";
-            if (!window.confirm(ad + " kaydını silmek istediğinize emin misiniz?")) {
+            if (!globalThis.confirm(ad + " kaydını silmek istediğinize emin misiniz?")) {
                 event.preventDefault();
             }
         });
-    });
+    }
 </script>
 {% endblock %}
