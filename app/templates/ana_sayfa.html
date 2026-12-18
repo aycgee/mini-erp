@@ -4,36 +4,43 @@
 <style>
     .kpi-grid {
         display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 18px;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 14px;
         margin-bottom: 24px;
     }
     .kpi-kart {
         background: #ffffff;
         border: 1px solid var(--border-color);
         border-radius: 12px;
-        padding: 18px 20px;
+        padding: 16px 18px;
         box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
     }
     .kpi-ust {
         display: flex;
         align-items: center;
         justify-content: space-between;
+        gap: 6px;
         color: var(--text-muted);
         font-size: 13px;
         font-weight: 500;
         margin-bottom: 10px;
     }
     .kpi-deger {
-        font-size: 26px;
+        font-size: 22px;
         font-weight: 700;
         color: var(--text-main);
         font-variant-numeric: tabular-nums;
+        overflow-wrap: anywhere;
     }
     .kpi-alt {
         margin-top: 6px;
         font-size: 12px;
         color: var(--text-muted);
+    }
+    .ust-aksiyonlar {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
     }
     .grafik-grid {
         display: grid;
@@ -61,6 +68,17 @@
         grid-template-columns: 1.4fr 1fr;
         gap: 20px;
     }
+    .tablo-kapsayici {
+        overflow-x: auto;
+    }
+    .urun-link {
+        color: inherit;
+        text-decoration: none;
+    }
+    .urun-link:hover {
+        color: var(--primary);
+        text-decoration: underline;
+    }
     .modul-liste {
         display: flex;
         flex-direction: column;
@@ -70,6 +88,7 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
+        gap: 10px;
         padding: 12px 14px;
         border: 1px solid var(--border-color);
         border-radius: 10px;
@@ -83,11 +102,16 @@
     }
     .modul-oge strong { display: block; font-size: 14px; }
     .modul-oge span { font-size: 12px; color: var(--text-muted); }
+    @media (max-width: 1180px) {
+        .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
     @media (max-width: 1050px) {
-        .kpi-grid { grid-template-columns: repeat(2, 1fr); }
         .grafik-grid, .alt-grid { grid-template-columns: 1fr; }
     }
-    @media (max-width: 560px) {
+    @media (max-width: 720px) {
+        .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 520px) {
         .kpi-grid { grid-template-columns: 1fr; }
     }
 </style>
@@ -97,11 +121,12 @@
 <div class="sayfa-ust">
     <div>
         <h1>Mini ERP Kontrol Paneli</h1>
-        <p class="alt-aciklama">Envanter, müşteri ve kritik stok özetini tek ekrandan takip edin.</p>
+        <p class="alt-aciklama">Envanter, müşteri, tedarikçi ve kritik stok özetini tek ekrandan takip edin.</p>
     </div>
-    <div style="display: flex; gap: 10px;">
+    <div class="ust-aksiyonlar">
         <a href="/arayuz/urunler/ekle" class="btn-birincil">+ Yeni Ürün Ekle</a>
         <a href="/arayuz/musteriler/ekle" class="btn-ikincil">+ Yeni Müşteri</a>
+        <a href="/arayuz/tedarikciler/ekle" class="btn-ikincil">+ Yeni Tedarikçi</a>
     </div>
 </div>
 
@@ -118,7 +143,7 @@
     <div class="kpi-kart">
         <div class="kpi-ust">
             <span>Kayıtlı Ürün Çeşidi</span>
-            <span class="rozet" style="background:#dbeafe; color:#1e40af;">Katalog</span>
+            <span class="rozet rozet-mavi">Katalog</span>
         </div>
         <div class="kpi-deger">{{ toplam_urun }}</div>
         <div class="kpi-alt">Aktif takip edilen stok kalemi</div>
@@ -143,13 +168,22 @@
         <div class="kpi-deger">{{ toplam_musteri }}</div>
         <div class="kpi-alt">Sistemde kayıtlı aktif cari hesap</div>
     </div>
+
+    <div class="kpi-kart">
+        <div class="kpi-ust">
+            <span>Kayıtlı Tedarikçi</span>
+            <span class="rozet" style="background:#e0e7ff; color:#3730a3;">Tedarik</span>
+        </div>
+        <div class="kpi-deger">{{ toplam_tedarikci }}</div>
+        <div class="kpi-alt">Sistemde kayıtlı aktif tedarikçi</div>
+    </div>
 </section>
 
 <section class="grafik-grid">
     <div class="kart">
         <div class="kart-baslik">
             <h2>Ürün Bazlı Stok Değeri (₺)</h2>
-            <a href="/arayuz/rapor" style="font-size: 13px; color: var(--primary); text-decoration: none;">Detaylı Rapor &rarr;</a>
+            <a href="/arayuz/rapor" style="font-size: 13px; color: var(--primary); text-decoration: none;">Detaylı Rapor →</a>
         </div>
         {% if grafik_etiketler %}
         <div class="grafik-kutu">
@@ -182,35 +216,39 @@
     <div class="kart">
         <div class="kart-baslik">
             <h2>Kritik Stoktaki Ürünler</h2>
-            <a href="/arayuz/urunler" style="font-size: 13px; color: var(--primary); text-decoration: none;">Tüm Ürünler &rarr;</a>
+            <a href="/arayuz/urunler" style="font-size: 13px; color: var(--primary); text-decoration: none;">Tüm Ürünler →</a>
         </div>
         {% if kritik_urunler %}
-        <table>
-            <thead>
-                <tr>
-                    <th>Ürün Adı</th>
-                    <th>Birim Fiyat</th>
-                    <th>Stok</th>
-                    <th>Durum</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for urun in kritik_urunler %}
-                <tr>
-                    <td><strong>{{ urun.ad }}</strong></td>
-                    <td class="sayi-sutun">{{ "%.2f"|format(urun.fiyat) }} ₺</td>
-                    <td class="sayi-sutun">{{ urun.stok_adedi }}</td>
-                    <td>
-                        {% if urun.stok_adedi == 0 %}
-                        <span class="rozet rozet-kirmizi">Tükendi</span>
-                        {% else %}
-                        <span class="rozet rozet-turuncu">Kritik Stok</span>
-                        {% endif %}
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+        <div class="tablo-kapsayici">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Ürün Adı</th>
+                        <th>Birim Fiyat</th>
+                        <th>Stok</th>
+                        <th>Durum</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for urun in kritik_urunler %}
+                    <tr>
+                        <td>
+                            <a href="/arayuz/urunler/{{ urun.id }}/hareketler" class="urun-link"><strong>{{ urun.ad }}</strong></a>
+                        </td>
+                        <td class="sayi-sutun">{{ "%.2f"|format(urun.fiyat) }} ₺</td>
+                        <td class="sayi-sutun">{{ urun.stok_adedi }}</td>
+                        <td>
+                            {% if urun.stok_adedi == 0 %}
+                            <span class="rozet rozet-kirmizi">Tükendi</span>
+                            {% else %}
+                            <span class="rozet rozet-turuncu">Kritik Stok</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
         {% else %}
         <p style="color: var(--text-muted); font-size: 14px; margin: 0;">
             Kritik seviyede (5 ve altı) ürün bulunmuyor.
@@ -226,7 +264,7 @@
             <a href="/arayuz/urunler" class="modul-oge">
                 <div>
                     <strong>Ürün Yönetimi</strong>
-                    <span>Stok listesi, durum rozetleri ve yeni ürün kaydı</span>
+                    <span>Stok listesi, hareket geçmişi, durum rozetleri ve ürün kaydı</span>
                 </div>
                 <span class="rozet rozet-yesil">Aktif</span>
             </a>
@@ -234,6 +272,13 @@
                 <div>
                     <strong>Müşteri Yönetimi</strong>
                     <span>Cari kayıtlar, iletişim bilgileri ve müşteri ekleme</span>
+                </div>
+                <span class="rozet rozet-yesil">Aktif</span>
+            </a>
+            <a href="/arayuz/tedarikciler" class="modul-oge">
+                <div>
+                    <strong>Tedarikçi Yönetimi</strong>
+                    <span>Tedarikçi kayıtları, iletişim bilgileri ve yeni kayıt</span>
                 </div>
                 <span class="rozet rozet-yesil">Aktif</span>
             </a>
