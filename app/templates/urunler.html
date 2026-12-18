@@ -259,7 +259,7 @@
                 <h1>{{ baslik }}</h1>
                 <span class="rozet rozet-mavi">{{ urunler|length }} ürün</span>
             </div>
-            <p class="alt-aciklama">Stok seviyelerini filtreleyin, hareket geçmişini inceleyin veya yeni ürün ekleyin.</p>
+            <p class="alt-aciklama">Stok seviyelerini filtreleyin, ürünleri düzenleyin, stok giriş/çıkışı yapın veya yeni ürün ekleyin.</p>
         </div>
     </div>
     <a href="/arayuz/urunler/ekle" class="btn-birincil">+ Yeni Ürün Ekle</a>
@@ -276,7 +276,7 @@
         <div class="mini-kpi-deger">{{ "%.2f"|format(sayac.deger) }}<span class="para-birimi">₺</span></div>
     </div>
     <div class="mini-kpi">
-        <div class="mini-kpi-etiket">Yeterli Stok (>5)</div>
+        <div class="mini-kpi-etiket">Yeterli Stok (&gt;5)</div>
         <div class="mini-kpi-deger vurgu-yesil">{{ sayac.stokta }}</div>
     </div>
     <div class="mini-kpi">
@@ -302,7 +302,7 @@
         </div>
         <div class="filtre-grup" role="group" aria-label="Stok durum filtreleri">
             <button type="button" class="filtre-btn aktif" data-durum="tumu" aria-pressed="true">Tümü <span class="filtre-sayi">{{ urunler|length }}</span></button>
-            <button type="button" class="filtre-btn" data-durum="yeterli" aria-pressed="false">Stokta (>5) <span class="filtre-sayi">{{ sayac.stokta }}</span></button>
+            <button type="button" class="filtre-btn" data-durum="yeterli" aria-pressed="false">Stokta (&gt;5) <span class="filtre-sayi">{{ sayac.stokta }}</span></button>
             <button type="button" class="filtre-btn" data-durum="kritik" aria-pressed="false">Kritik Stok (1-5) <span class="filtre-sayi">{{ sayac.kritik }}</span></button>
             <button type="button" class="filtre-btn" data-durum="tukendi" aria-pressed="false">Tükendi (0) <span class="filtre-sayi">{{ sayac.tukendi }}</span></button>
         </div>
@@ -346,7 +346,8 @@
                     </td>
                     <td>
                         <div class="islem-grubu">
-                            <a href="/arayuz/urunler/{{ urun.id }}/hareketler" class="btn-ikincil btn-kucuk">Hareketler</a>
+                            <a href="/arayuz/urunler/{{ urun.id }}/hareketler" class="btn-ikincil btn-kucuk">Stok / Hareketler</a>
+                            <a href="/arayuz/urunler/{{ urun.id }}/duzenle" class="btn-ikincil btn-kucuk">Düzenle</a>
                             <form method="post" action="/arayuz/urunler/{{ urun.id }}/sil" class="sil-formu" data-ad="{{ urun.ad }}">
                                 <button type="submit" class="btn-tehlike btn-kucuk">Sil</button>
                             </form>

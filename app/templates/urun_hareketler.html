@@ -43,6 +43,12 @@
         gap: 10px;
         flex-wrap: wrap;
     }
+    .baslik-aksiyonlar {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
     .ozet-grid {
         display: grid;
         grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -88,12 +94,78 @@
         font-weight: 700;
         color: var(--text-secondary);
     }
+    .stok-islem-kart {
+        margin-bottom: 18px;
+    }
+    .stok-form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr auto;
+        gap: 14px;
+        align-items: end;
+    }
+    .form-etiket {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-secondary);
+    }
+    .form-input {
+        width: 100%;
+        padding: 10px 13px;
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-md);
+        background: var(--bg-subtle);
+        color: var(--text-main);
+        font-family: inherit;
+        font-size: 14px;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+    .form-input:focus {
+        outline: none;
+        background: var(--bg-card);
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+    .onizleme-serit {
+        margin-top: 14px;
+        padding: 12px 15px;
+        border-radius: 12px;
+        background: var(--bg-subtle);
+        border: 1px solid var(--border-color);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        flex-wrap: wrap;
+        font-size: 13px;
+        color: var(--text-secondary);
+    }
+    .yeni-stok-deger {
+        font-weight: 800;
+        color: var(--text-main);
+        font-variant-numeric: tabular-nums;
+    }
+    .yeni-stok-eksi {
+        color: var(--danger-text);
+    }
+    .stok-uyari-metin {
+        margin: 10px 0 0;
+        padding: 8px 12px;
+        border-radius: 8px;
+        background: var(--danger-bg);
+        color: var(--danger-text);
+        border: 1px solid var(--danger-border);
+        font-size: 12.5px;
+        font-weight: 600;
+    }
     .kart-baslik {
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 12px;
         margin-bottom: 16px;
+        flex-wrap: wrap;
     }
     .kart-baslik h2 {
         margin: 0;
@@ -122,6 +194,10 @@
         .ozet-grid {
             grid-template-columns: repeat(2, minmax(0, 1fr));
         }
+        .stok-form-grid {
+            grid-template-columns: 1fr;
+            align-items: stretch;
+        }
     }
     @media (max-width: 560px) {
         .ozet-grid {
@@ -132,6 +208,8 @@
 {% endblock %}
 
 {% block icerik %}
+{% set max_sayi = en_buyuk_sayi if en_buyuk_sayi is defined and en_buyuk_sayi else 1000000000 %}
+{% set max_metin = "{:,}".format(max_sayi).replace(",", ".") %}
 {% set sayac = namespace(giris=0, cikis=0) %}
 {% for hareket in hareketler %}
     {% if hareket.degisim > 0 %}
@@ -157,10 +235,13 @@
                 <span class="rozet rozet-yesil">Stokta</span>
                 {% endif %}
             </div>
-            <p class="alt-aciklama">Ürün ID: #{{ urun.id }} · Kayıtlar işlem sırasına göre listelenmektedir.</p>
+            <p class="alt-aciklama">Ürün ID: #{{ urun.id }} · Stok giriş/çıkışı yapabilir ve geçmişi takip edebilirsiniz.</p>
         </div>
     </div>
-    <a href="/arayuz/urunler" class="btn-ikincil">← Ürün Listesine Dön</a>
+    <div class="baslik-aksiyonlar">
+        <a href="/arayuz/urunler/{{ urun.id }}/duzenle" class="btn-ikincil">Ürünü Düzenle</a>
+        <a href="/arayuz/urunler" class="btn-ikincil">&larr; Ürün Listesine Dön</a>
+    </div>
 </section>
 
 <section class="ozet-grid" aria-label="Ürün stok özeti">
@@ -177,14 +258,59 @@
     <div class="ozet-kart">
         <div class="ozet-etiket">Toplam Stok Değeri</div>
         <div class="ozet-deger"><span>{{ "%.2f"|format(urun.fiyat * urun.stok_adedi) }}<span class="para-birimi">₺</span></span></div>
-        <div class="ozet-alt">Mevcut stok × birim fiyat</div>
+        <div class="ozet-alt">Mevcut stok &times; birim fiyat</div>
     </div>
     <div class="ozet-kart">
         <div class="ozet-etiket">Toplam Hareket</div>
         <div class="ozet-deger">{{ hareketler|length }}</div>
-        <div class="ozet-alt">{{ sayac.giris }} giriş · {{ sayac.cikis }} çıkış</div>
+        <div class="ozet-alt">{{ sayac.giris }} giriş &middot; {{ sayac.cikis }} çıkış</div>
     </div>
 </section>
+
+<div class="kart stok-islem-kart">
+    <div class="kart-baslik">
+        <h2>Stok Giriş / Çıkış</h2>
+        <span class="rozet rozet-mavi">Maks. {{ max_metin }} adet</span>
+    </div>
+
+    {% if hata %}
+    <div class="uyari-kutu" role="alert">{{ hata }}</div>
+    {% endif %}
+
+    <form method="post" action="/arayuz/urunler/{{ urun.id }}/stok">
+        <div class="stok-form-grid">
+            <div>
+                <label for="islem" class="form-etiket">İşlem Türü</label>
+                <select id="islem" name="islem" class="form-input" required>
+                    <option value="giris" {% if not form_veri or form_veri.islem == 'giris' %}selected{% endif %}>Stok Girişi (+)</option>
+                    <option value="cikis" {% if form_veri and form_veri.islem == 'cikis' %}selected{% endif %}>Stok Çıkışı (-)</option>
+                </select>
+            </div>
+            <div>
+                <label for="miktar" class="form-etiket">Miktar (Adet)</label>
+                <input
+                    type="number"
+                    id="miktar"
+                    name="miktar"
+                    class="form-input sayi-sutun"
+                    step="1"
+                    min="1"
+                    max="{{ max_sayi }}"
+                    value="{{ form_veri.miktar if form_veri else '1' }}"
+                    placeholder="1"
+                    required
+                >
+            </div>
+            <button type="submit" class="btn-birincil">Hareketi Kaydet</button>
+        </div>
+
+        <div class="onizleme-serit" id="stokOnizleme" data-mevcut-stok="{{ urun.stok_adedi }}" aria-live="polite">
+            <span>Mevcut Stok: <strong class="sayi-sutun">{{ urun.stok_adedi }}</strong> adet</span>
+            <span>İşlem Sonrası Tahmini Stok: <span id="ozetYeniStok" class="yeni-stok-deger">-</span></span>
+        </div>
+        <p id="stokYetersizUyari" class="stok-uyari-metin" hidden>Çıkış miktarı mevcut stok miktarını aşıyor.</p>
+    </form>
+</div>
 
 <div class="kart">
     <div class="kart-baslik">
@@ -238,8 +364,48 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
         </div>
         <strong>Stok hareketi bulunmuyor</strong>
-        <p>Bu ürün için giriş veya çıkış işlemi yapıldığında kayıtlar burada listelenir.</p>
+        <p>Yukarıdaki formdan giriş veya çıkış yaptığınızda hareket kayıtları burada listelenir.</p>
     </div>
     {% endif %}
 </div>
+{% endblock %}
+
+{% block ekstra_script %}
+<script>
+    const islemSelect = document.getElementById("islem");
+    const miktarInput = document.getElementById("miktar");
+    const onizlemeKutu = document.getElementById("stokOnizleme");
+    const ozetYeniStok = document.getElementById("ozetYeniStok");
+    const stokYetersizUyari = document.getElementById("stokYetersizUyari");
+
+    const mevcutStok = onizlemeKutu ? Number(onizlemeKutu.getAttribute("data-mevcut-stok") || 0) : 0;
+
+    const stokOnizle = () => {
+        if (!islemSelect || !miktarInput || !ozetYeniStok || !stokYetersizUyari) {
+            return;
+        }
+        const miktar = Number(miktarInput.value);
+        if (!Number.isFinite(miktar) || miktar <= 0) {
+            ozetYeniStok.textContent = "-";
+            ozetYeniStok.classList.remove("yeni-stok-eksi");
+            stokYetersizUyari.hidden = true;
+            return;
+        }
+
+        const cikisMi = islemSelect.value === "cikis";
+        const sonuc = cikisMi ? mevcutStok - miktar : mevcutStok + miktar;
+        ozetYeniStok.textContent = String(sonuc) + " adet";
+        const yetersiz = cikisMi && sonuc < 0;
+        ozetYeniStok.classList.toggle("yeni-stok-eksi", yetersiz);
+        stokYetersizUyari.hidden = !yetersiz;
+    };
+
+    if (islemSelect) {
+        islemSelect.addEventListener("change", stokOnizle);
+    }
+    if (miktarInput) {
+        miktarInput.addEventListener("input", stokOnizle);
+    }
+    stokOnizle();
+</script>
 {% endblock %}

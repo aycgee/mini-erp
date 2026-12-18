@@ -693,10 +693,10 @@
         </main>
     </div>
 
-    {% if eklendi or silindi or guncellendi or iptal_edildi %}
+    {% if eklendi or silindi or guncellendi or iptal_edildi or stok_guncellendi %}
     <div id="bildirim-toast" class="toast" role="status" aria-live="polite">
         <span class="durum-nokta" aria-hidden="true"></span>
-        <span>{% if silindi %}Kayıt başarıyla silindi.{% elif iptal_edildi %}Sipariş iptal edildi ve stok geri eklendi.{% elif guncellendi %}Sipariş durumu güncellendi.{% else %}Kayıt başarıyla sisteme eklendi.{% endif %}</span>
+        <span>{% if silindi %}Kayıt başarıyla silindi.{% elif iptal_edildi %}Sipariş iptal edildi ve stok geri eklendi.{% elif stok_guncellendi %}Stok hareketi başarıyla kaydedildi.{% elif guncellendi %}{% if aktif_sayfa == 'siparisler' %}Sipariş durumu güncellendi.{% else %}Kayıt başarıyla güncellendi.{% endif %}{% else %}Kayıt başarıyla sisteme eklendi.{% endif %}</span>
     </div>
     <script>
         setTimeout(() => {

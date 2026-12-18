@@ -1,0 +1,230 @@
+{% extends "base.html" %}
+
+{% block ekstra_stil %}
+<style>
+    .modul-baslik-kart {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 18px;
+        padding: 22px 24px;
+        margin-bottom: 18px;
+        box-shadow: var(--shadow-card);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+    }
+    .modul-baslik-sol {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+    .modul-buyuk-ikon {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        background: var(--info-bg);
+        color: var(--primary-deep);
+        border: 1px solid var(--info-border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+    .modul-buyuk-ikon svg {
+        width: 22px;
+        height: 22px;
+    }
+    .baslik-aksiyonlar {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+    .form-duzen {
+        display: grid;
+        grid-template-columns: minmax(0, 1.45fr) minmax(260px, 0.85fr);
+        gap: 20px;
+        align-items: start;
+    }
+    .kart-alt-baslik {
+        margin: 0 0 18px;
+        font-size: 15.5px;
+        font-weight: 700;
+        letter-spacing: -0.015em;
+        color: var(--text-main);
+    }
+    .form-iki-sutun {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
+    .form-grup {
+        margin-bottom: 16px;
+    }
+    .form-etiket {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-secondary);
+    }
+    .form-input {
+        width: 100%;
+        padding: 11px 13px;
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-md);
+        background: var(--bg-subtle);
+        color: var(--text-main);
+        font-family: inherit;
+        font-size: 14px;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+    .form-input:focus {
+        outline: none;
+        background: var(--bg-card);
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+    .alan-ipucu {
+        margin: 5px 0 0;
+        font-size: 12px;
+        color: var(--text-muted);
+    }
+    .form-aksiyon {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 22px;
+        padding-top: 18px;
+        border-top: 1px solid var(--border-color);
+        flex-wrap: wrap;
+    }
+    .kural-kart {
+        background: linear-gradient(160deg, #ffffff 0%, #f5f8ff 100%);
+        border-color: rgba(37, 99, 235, 0.16);
+    }
+    .kural-liste {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+    .kural-oge {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        font-size: 13px;
+        color: var(--text-secondary);
+    }
+    .kural-ikon {
+        width: 22px;
+        height: 22px;
+        border-radius: 7px;
+        background: var(--info-bg);
+        color: var(--primary-deep);
+        border: 1px solid var(--info-border);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        margin-top: 1px;
+    }
+    .kural-ikon svg {
+        width: 13px;
+        height: 13px;
+    }
+    @media (max-width: 860px) {
+        .form-duzen {
+            grid-template-columns: 1fr;
+        }
+    }
+    @media (max-width: 560px) {
+        .form-iki-sutun {
+            grid-template-columns: 1fr;
+            gap: 0;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block icerik %}
+{% set max_sayi = en_buyuk_sayi if en_buyuk_sayi is defined and en_buyuk_sayi else 1000000000 %}
+{% set max_metin = "{:,}".format(max_sayi).replace(",", ".") %}
+
+<section class="modul-baslik-kart" aria-label="Ürün düzenleme başlığı">
+    <div class="modul-baslik-sol">
+        <div class="modul-buyuk-ikon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        </div>
+        <div>
+            <h1>Ürünü Düzenle — {{ urun.ad }}</h1>
+            <p class="alt-aciklama">Ürün ID: #{{ urun.id }} · Ad, birim fiyat veya stok bilgilerini güncelleyin.</p>
+        </div>
+    </div>
+    <div class="baslik-aksiyonlar">
+        <a href="/arayuz/urunler/{{ urun.id }}/hareketler" class="btn-ikincil">Stok / Hareketler</a>
+        <a href="/arayuz/urunler" class="btn-ikincil">&larr; Ürün Listesine Dön</a>
+    </div>
+</section>
+
+<div class="form-duzen">
+    <div class="kart">
+        <h2 class="kart-alt-baslik">Ürün Bilgileri</h2>
+        {% if hata %}
+        <div class="uyari-kutu" role="alert">{{ hata }}</div>
+        {% endif %}
+
+        <form method="post" action="/arayuz/urunler/{{ urun.id }}/duzenle">
+            <div class="form-grup">
+                <label for="ad" class="form-etiket">Ürün Adı</label>
+                <input type="text" id="ad" name="ad" class="form-input" value="{{ form_veri.ad if form_veri is not none else urun.ad }}" required>
+                <p class="alan-ipucu">Başka bir ürünle aynı isim kullanılamaz.</p>
+            </div>
+            <div class="form-iki-sutun">
+                <div class="form-grup">
+                    <label for="fiyat" class="form-etiket">Birim Fiyat (₺)</label>
+                    <input type="number" id="fiyat" name="fiyat" class="form-input sayi-sutun" step="0.01" min="0.01" max="{{ max_sayi }}" value="{{ form_veri.fiyat if form_veri is not none else urun.fiyat }}" required>
+                    <p class="alan-ipucu">0'dan büyük ve en fazla {{ max_metin }} olabilir.</p>
+                </div>
+                <div class="form-grup">
+                    <label for="stok_adedi" class="form-etiket">Stok Adedi</label>
+                    <input type="number" id="stok_adedi" name="stok_adedi" class="form-input sayi-sutun" step="1" min="0" max="{{ max_sayi }}" value="{{ form_veri.stok_adedi if form_veri is not none else urun.stok_adedi }}" required>
+                    <p class="alan-ipucu">0 ile {{ max_metin }} arasında tam sayı girilmelidir.</p>
+                </div>
+            </div>
+            <div class="form-aksiyon">
+                <button type="submit" class="btn-birincil">Değişiklikleri Kaydet</button>
+                <a href="/arayuz/urunler" class="btn-ikincil">Vazgeç</a>
+            </div>
+        </form>
+    </div>
+
+    <aside class="kart kural-kart" aria-label="Güncelleme kuralları">
+        <h2 class="kart-alt-baslik">Güncelleme Kuralları</h2>
+        <ul class="kural-liste">
+            <li class="kural-oge">
+                <span class="kural-ikon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                </span>
+                <span><strong>Benzersiz isim:</strong> Mevcut adı koruyabilirsiniz; ancak başka bir ürüne ait isim girilemez.</span>
+            </li>
+            <li class="kural-oge">
+                <span class="kural-ikon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                </span>
+                <span><strong>Sayı üst sınırı:</strong> Fiyat ve stok adedi en fazla {{ max_metin }} değerini alabilir.</span>
+            </li>
+            <li class="kural-oge">
+                <span class="kural-ikon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                </span>
+                <span><strong>Düzenli stok giriş/çıkışı:</strong> Mal alımı veya çıkışlarında <em>Stok / Hareketler</em> sayfasındaki giriş/çıkış formunu kullanmanız önerilir.</span>
+            </li>
+        </ul>
+    </aside>
+</div>
+{% endblock %}

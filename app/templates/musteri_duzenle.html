@@ -1,0 +1,221 @@
+{% extends "base.html" %}
+
+{% block ekstra_stil %}
+<style>
+    .modul-baslik-kart {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 18px;
+        padding: 22px 24px;
+        margin-bottom: 18px;
+        box-shadow: var(--shadow-card);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+    }
+    .modul-baslik-sol {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+    .modul-buyuk-ikon {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        background: var(--purple-bg);
+        color: #6d28d9;
+        border: 1px solid var(--purple-border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+    .modul-buyuk-ikon svg {
+        width: 22px;
+        height: 22px;
+    }
+    .form-duzen {
+        display: grid;
+        grid-template-columns: minmax(0, 1.45fr) minmax(260px, 0.85fr);
+        gap: 20px;
+        align-items: start;
+    }
+    .kart-alt-baslik {
+        margin: 0 0 18px;
+        font-size: 15.5px;
+        font-weight: 700;
+        letter-spacing: -0.015em;
+        color: var(--text-main);
+    }
+    .form-iki-sutun {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
+    .form-grup {
+        margin-bottom: 16px;
+    }
+    .form-etiket {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-secondary);
+    }
+    .form-input {
+        width: 100%;
+        padding: 11px 13px;
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-md);
+        background: var(--bg-subtle);
+        color: var(--text-main);
+        font-family: inherit;
+        font-size: 14px;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+    .form-input:focus {
+        outline: none;
+        background: var(--bg-card);
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+    .alan-ipucu {
+        margin: 5px 0 0;
+        font-size: 12px;
+        color: var(--text-muted);
+    }
+    .form-aksiyon {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 22px;
+        padding-top: 18px;
+        border-top: 1px solid var(--border-color);
+        flex-wrap: wrap;
+    }
+    .kural-kart {
+        background: linear-gradient(160deg, #ffffff 0%, #f8f5ff 100%);
+        border-color: rgba(109, 40, 217, 0.16);
+    }
+    .kural-liste {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+    .kural-oge {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        font-size: 13px;
+        color: var(--text-secondary);
+    }
+    .kural-ikon {
+        width: 22px;
+        height: 22px;
+        border-radius: 7px;
+        background: var(--purple-bg);
+        color: #6d28d9;
+        border: 1px solid var(--purple-border);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        margin-top: 1px;
+    }
+    .kural-ikon svg {
+        width: 13px;
+        height: 13px;
+    }
+    @media (max-width: 860px) {
+        .form-duzen {
+            grid-template-columns: 1fr;
+        }
+    }
+    @media (max-width: 560px) {
+        .form-iki-sutun {
+            grid-template-columns: 1fr;
+            gap: 0;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block icerik %}
+<section class="modul-baslik-kart" aria-label="Müşteri düzenleme başlığı">
+    <div class="modul-baslik-sol">
+        <div class="modul-buyuk-ikon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        </div>
+        <div>
+            <h1>Müşteriyi Düzenle — {{ musteri.ad }}</h1>
+            <p class="alt-aciklama">Müşteri ID: #{{ musteri.id }} · Cari ve iletişim bilgilerini güncelleyin.</p>
+        </div>
+    </div>
+    <a href="/arayuz/musteriler" class="btn-ikincil">&larr; Müşteri Listesine Dön</a>
+</section>
+
+<div class="form-duzen">
+    <div class="kart">
+        <h2 class="kart-alt-baslik">Müşteri Bilgileri</h2>
+        {% if hata %}
+        <div class="uyari-kutu" role="alert">{{ hata }}</div>
+        {% endif %}
+
+        <form method="post" action="/arayuz/musteriler/{{ musteri.id }}/duzenle">
+            <div class="form-grup">
+                <label for="ad" class="form-etiket">Ad Soyad</label>
+                <input type="text" id="ad" name="ad" class="form-input" value="{{ form_veri.ad if form_veri is not none else musteri.ad }}" required>
+            </div>
+            <div class="form-iki-sutun">
+                <div class="form-grup">
+                    <label for="telefon" class="form-etiket">Telefon</label>
+                    <input type="tel" id="telefon" name="telefon" class="form-input sayi-sutun" pattern="[0-9]{10,11}" maxlength="11" inputmode="numeric" title="10 veya 11 haneli sadece rakam giriniz" value="{{ form_veri.telefon if form_veri is not none else musteri.telefon }}" required>
+                    <p class="alan-ipucu">Sadece rakam olarak 10 veya 11 hane girilmelidir.</p>
+                </div>
+                <div class="form-grup">
+                    <label for="eposta" class="form-etiket">E-posta</label>
+                    <input type="email" id="eposta" name="eposta" class="form-input" value="{{ form_veri.eposta if form_veri is not none else musteri.eposta }}" required>
+                    <p class="alan-ipucu">Başka bir müşteride kayıtlı e-posta kullanılamaz.</p>
+                </div>
+            </div>
+            <div class="form-grup">
+                <label for="adres" class="form-etiket">Adres (İsteğe Bağlı)</label>
+                <input type="text" id="adres" name="adres" class="form-input" value="{{ form_veri.adres if form_veri is not none else musteri.adres }}" placeholder="İlçe / İl">
+            </div>
+            <div class="form-aksiyon">
+                <button type="submit" class="btn-birincil">Değişiklikleri Kaydet</button>
+                <a href="/arayuz/musteriler" class="btn-ikincil">Vazgeç</a>
+            </div>
+        </form>
+    </div>
+
+    <aside class="kart kural-kart" aria-label="Güncelleme kuralları">
+        <h2 class="kart-alt-baslik">Güncelleme Kuralları</h2>
+        <ul class="kural-liste">
+            <li class="kural-oge">
+                <span class="kural-ikon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                </span>
+                <span><strong>Kayıt ID korunur:</strong> Mevcut sipariş bağlantıları bozulmaz, yalnızca iletişim alanları güncellenir.</span>
+            </li>
+            <li class="kural-oge">
+                <span class="kural-ikon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                </span>
+                <span><strong>Telefon biçimi:</strong> Boşluk veya tire olmadan 10–11 haneli rakam girilmelidir.</span>
+            </li>
+            <li class="kural-oge">
+                <span class="kural-ikon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                </span>
+                <span><strong>Benzersiz e-posta:</strong> Mevcut e-postayı koruyabilirsiniz; başka müşterideki e-posta girilemez.</span>
+            </li>
+        </ul>
+    </aside>
+</div>
+{% endblock %}

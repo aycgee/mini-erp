@@ -184,7 +184,7 @@
                 <h1>{{ baslik }}</h1>
                 <span class="rozet rozet-mor">{{ musteriler|length }} kayıt</span>
             </div>
-            <p class="alt-aciklama">Kayıtlı cari hesapları arayın, iletişim bilgilerini görüntüleyin ve yeni müşteri ekleyin.</p>
+            <p class="alt-aciklama">Kayıtlı cari hesapları arayın, bilgilerini düzenleyin ve yeni müşteri ekleyin.</p>
         </div>
     </div>
     <a href="/arayuz/musteriler/ekle" class="btn-birincil">+ Yeni Müşteri Ekle</a>
@@ -244,6 +244,7 @@
                     <td class="{% if not musteri.adres %}adres-bos{% endif %}">{{ musteri.adres if musteri.adres else "-" }}</td>
                     <td>
                         <div class="islem-grubu">
+                            <a href="/arayuz/musteriler/{{ musteri.id }}/duzenle" class="btn-ikincil btn-kucuk">Düzenle</a>
                             <form method="post" action="/arayuz/musteriler/{{ musteri.id }}/sil" class="sil-formu" data-ad="{{ musteri.ad }}">
                                 <button type="submit" class="btn-tehlike btn-kucuk">Sil</button>
                             </form>
