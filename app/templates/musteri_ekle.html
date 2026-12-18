@@ -2,63 +2,220 @@
 
 {% block ekstra_stil %}
 <style>
-    .form-kart { max-width: 560px; }
-    .hata-kutu {
-        padding: 12px 14px;
+    .modul-baslik-kart {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 18px;
+        padding: 22px 24px;
         margin-bottom: 18px;
-        border-radius: 8px;
-        background: var(--danger-bg);
-        color: var(--danger-text);
-        font-size: 14px;
+        box-shadow: var(--shadow-card);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
     }
-    .form-grup { margin-bottom: 16px; }
-    label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 600; color: #334155; }
-    input {
+    .modul-baslik-sol {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+    .modul-buyuk-ikon {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        background: var(--purple-bg);
+        color: #6d28d9;
+        border: 1px solid var(--purple-border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+    .modul-buyuk-ikon svg {
+        width: 22px;
+        height: 22px;
+    }
+    .form-duzen {
+        display: grid;
+        grid-template-columns: minmax(0, 1.45fr) minmax(260px, 0.85fr);
+        gap: 20px;
+        align-items: start;
+    }
+    .kart-alt-baslik {
+        margin: 0 0 18px;
+        font-size: 15.5px;
+        font-weight: 700;
+        letter-spacing: -0.015em;
+        color: var(--text-main);
+    }
+    .form-iki-sutun {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
+    .form-grup {
+        margin-bottom: 16px;
+    }
+    .form-etiket {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-secondary);
+    }
+    .form-input {
         width: 100%;
-        padding: 10px 12px;
-        border: 1px solid #cbd5e1;
-        border-radius: 8px;
+        padding: 11px 13px;
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-md);
+        background: var(--bg-subtle);
+        color: var(--text-main);
+        font-family: inherit;
         font-size: 14px;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
     }
-    input:focus { outline: none; border-color: var(--primary); }
-    .form-aksiyon { display: flex; gap: 10px; margin-top: 22px; }
+    .form-input:focus {
+        outline: none;
+        background: var(--bg-card);
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+    .alan-ipucu {
+        margin: 5px 0 0;
+        font-size: 12px;
+        color: var(--text-muted);
+    }
+    .form-aksiyon {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 22px;
+        padding-top: 18px;
+        border-top: 1px solid var(--border-color);
+        flex-wrap: wrap;
+    }
+    .kural-kart {
+        background: linear-gradient(160deg, #ffffff 0%, #f8f5ff 100%);
+        border-color: rgba(109, 40, 217, 0.16);
+    }
+    .kural-liste {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+    .kural-oge {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        font-size: 13px;
+        color: var(--text-secondary);
+    }
+    .kural-ikon {
+        width: 22px;
+        height: 22px;
+        border-radius: 7px;
+        background: var(--purple-bg);
+        color: #6d28d9;
+        border: 1px solid var(--purple-border);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        margin-top: 1px;
+    }
+    .kural-ikon svg {
+        width: 13px;
+        height: 13px;
+    }
+    @media (max-width: 860px) {
+        .form-duzen {
+            grid-template-columns: 1fr;
+        }
+    }
+    @media (max-width: 560px) {
+        .form-iki-sutun {
+            grid-template-columns: 1fr;
+            gap: 0;
+        }
+    }
 </style>
 {% endblock %}
 
 {% block icerik %}
-<div class="sayfa-ust">
-    <div>
-        <h1>{{ baslik }}</h1>
-        <p class="alt-aciklama">Sisteme yeni müşteri cari kaydı oluşturun.</p>
+<section class="modul-baslik-kart" aria-label="Müşteri ekleme başlığı">
+    <div class="modul-baslik-sol">
+        <div class="modul-buyuk-ikon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+        </div>
+        <div>
+            <h1>{{ baslik }}</h1>
+            <p class="alt-aciklama">Sisteme yeni müşteri cari kaydı oluşturun.</p>
+        </div>
     </div>
-</div>
+    <a href="/arayuz/musteriler" class="btn-ikincil">← Müşteri Listesine Dön</a>
+</section>
 
-<div class="kart form-kart">
-    {% if hata %}
-    <div class="hata-kutu">{{ hata }}</div>
-    {% endif %}
+<div class="form-duzen">
+    <div class="kart">
+        <h2 class="kart-alt-baslik">Müşteri Bilgileri</h2>
+        {% if hata %}
+        <div class="uyari-kutu" role="alert">{{ hata }}</div>
+        {% endif %}
 
-    <form method="post" action="/arayuz/musteriler/ekle">
-        <div class="form-grup">
-            <label for="ad">Ad Soyad</label>
-            <input type="text" id="ad" name="ad" value="{{ form_veri.ad if form_veri else '' }}" placeholder="Örn: Zeynep Kaya" required>
-        </div>
-        <div class="form-grup">
-            <label for="telefon">Telefon</label>
-            <input type="text" id="telefon" name="telefon" value="{{ form_veri.telefon if form_veri else '' }}" placeholder="05551112233" required>
-        </div>
-        <div class="form-grup">
-            <label for="eposta">E-posta</label>
-            <input type="email" id="eposta" name="eposta" value="{{ form_veri.eposta if form_veri else '' }}" placeholder="ornek@mail.com" required>
-        </div>
-        <div class="form-grup">
-            <label for="adres">Adres (İsteğe Bağlı)</label>
-            <input type="text" id="adres" name="adres" value="{{ form_veri.adres if form_veri else '' }}" placeholder="İlçe / İl">
-        </div>
-        <div class="form-aksiyon">
-            <button type="submit" class="btn-birincil">Müşteriyi Kaydet</button>
-            <a href="/arayuz/musteriler" class="btn-ikincil">Vazgeç</a>
-        </div>
-    </form>
+        <form method="post" action="/arayuz/musteriler/ekle">
+            <div class="form-grup">
+                <label for="ad" class="form-etiket">Ad Soyad</label>
+                <input type="text" id="ad" name="ad" class="form-input" value="{{ form_veri.ad if form_veri else '' }}" placeholder="Örn: Zeynep Kaya" required>
+            </div>
+            <div class="form-iki-sutun">
+                <div class="form-grup">
+                    <label for="telefon" class="form-etiket">Telefon</label>
+                    <input type="tel" id="telefon" name="telefon" class="form-input sayi-sutun" pattern="[0-9]{10,11}" maxlength="11" inputmode="numeric" title="10 veya 11 haneli sadece rakam giriniz" value="{{ form_veri.telefon if form_veri else '' }}" placeholder="05551112233" required>
+                    <p class="alan-ipucu">Sadece rakam olarak 10 veya 11 hane girilmelidir.</p>
+                </div>
+                <div class="form-grup">
+                    <label for="eposta" class="form-etiket">E-posta</label>
+                    <input type="email" id="eposta" name="eposta" class="form-input" value="{{ form_veri.eposta if form_veri else '' }}" placeholder="ornek@mail.com" required>
+                    <p class="alan-ipucu">Kayıtlı başka bir müşteriyle aynı e-posta kullanılamaz.</p>
+                </div>
+            </div>
+            <div class="form-grup">
+                <label for="adres" class="form-etiket">Adres (İsteğe Bağlı)</label>
+                <input type="text" id="adres" name="adres" class="form-input" value="{{ form_veri.adres if form_veri else '' }}" placeholder="İlçe / İl">
+            </div>
+            <div class="form-aksiyon">
+                <button type="submit" class="btn-birincil">Müşteriyi Kaydet</button>
+                <a href="/arayuz/musteriler" class="btn-ikincil">Vazgeç</a>
+            </div>
+        </form>
+    </div>
+
+    <aside class="kart kural-kart" aria-label="Müşteri kayıt kuralları">
+        <h2 class="kart-alt-baslik">Kayıt Kuralları</h2>
+        <ul class="kural-liste">
+            <li class="kural-oge">
+                <span class="kural-ikon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                </span>
+                <span><strong>Telefon biçimi:</strong> Boşluk veya tire olmadan 10–11 haneli rakam girilmelidir.</span>
+            </li>
+            <li class="kural-oge">
+                <span class="kural-ikon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                </span>
+                <span><strong>Benzersiz e-posta:</strong> Aynı e-posta adresiyle birden fazla müşteri kaydı oluşturulamaz.</span>
+            </li>
+            <li class="kural-oge">
+                <span class="kural-ikon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                </span>
+                <span><strong>İsteğe bağlı adres:</strong> Adres alanı boş bırakılarak cari kayıt tamamlanabilir.</span>
+            </li>
+        </ul>
+    </aside>
 </div>
 {% endblock %}
