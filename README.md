@@ -12,13 +12,11 @@ Amacımız küçük bir işletmenin temel kayıtlarını sade bir uygulamada top
 
 | Kişi | Sorumluluk | Durum |
 |---|---|---|
-| Aycan Genç | Proje altyapısı (iskelet, veritabanı, CI) ve stok modülü | Tamamlandı |
-| Beyza Özen | Müşteri modülü | Tamamlandı |
-| Sude Akgün | Sipariş modülü | Tamamlandı |
+| Aycan Genç | Proje altyapısı (iskelet, veritabanı, CI), stok modülü, chatbot iskeleti ve stok sorguları | Tamamlandı |
+| Beyza Özen | Müşteri modülü ve chatbot müşteri sorguları | Tamamlandı |
+| Sude Akgün | Sipariş modülü ve chatbot sipariş sorguları | Tamamlandı |
 | Selin Damla Akarca | Arayüz ve raporlama | Tamamlandı |
-| Neslihan Şahan | Tedarikçi modülü | Tamamlandı |
-
-SonarQube kalite testi ve chatbot entegrasyonu ekip içinde ayrıca paylaştırılacak.
+| Neslihan Şahan | Tedarikçi modülü, chatbot tedarikçi sorguları ve sohbet sayfası | Tamamlandı |
 
 ## Yapay zeka kullanımı
 
@@ -32,6 +30,11 @@ SonarQube kalite testi ve chatbot entegrasyonu ekip içinde ayrıca paylaştır�
 | CI hattı | Claude |
 | Kod inceleme ve hata ayıklama | Claude, GitHub Copilot |
 | README düzenleme | Claude |
+| Chatbot iskeleti ve stok sorguları | Claude |
+| Chatbot müşteri sorguları | Claude |
+| Chatbot sipariş sorguları | Gemini |
+| Chatbot tedarikçi sorguları ve sohbet sayfası | Claude (Claude Code, Opus 5.6) |
+| Chatbot'un çalışırken kullandığı model | Google Gemini API |
 | Arayüz ve raporlama | Gemini, Claude, GitHub Copilot |
 | Sipariş modülü ve testleri | Gemini |
 | Tedarikçi modülü ve testleri | Claude |
@@ -44,10 +47,12 @@ Yapay zekanın önerdiği kodlar çalıştırılıp testlerle doğrulandı, anla
 |---|---|---|
 | `test_urunler.py` | Ürün ve stok işlemleri | 19 |
 | `test_musteri.py`, `test_musteri_dogrulama.py` | Müşteri işlemleri ve doğrulama | 23 |
-| `test_arayuz.py` | Arayüz, raporlama, sipariş, tedarikçi, stok ve düzenleme sayfaları | 54 |
+| `test_arayuz.py` | Arayüz ve raporlama sayfaları | 54 |
 | `test_siparisler.py` | Sipariş işlemleri, stok düşümü ve silme engeli | 19 |
 | `test_tedarikci.py` | Tedarikçi işlemleri ve doğrulama | 15 |
-| **Toplam** | | **130** |
+| `test_chatbot.py`, `test_sohbet_sayfasi.py` | Chatbot bağlantısı ve sohbet sayfası | 22 |
+| `test_sorgu_*.py` (4 dosya) | Chatbot'un veritabanı sorguları | 29 |
+| **Toplam** | | **181** |
 
 Ayrıntılar için [test stratejisi](docs/test-strategy.md).
 
@@ -124,6 +129,26 @@ Siparişler SQLite'ta tutuluyor. Sipariş oluşturulurken müşteri varlığı `
 
 Tedarikçiler SQLite'ta `tedarikciler` tablosunda tutuluyor. Veri erişimi `app/routers/tedarikci.py` içindeki fonksiyonlarda (`kayit_ekle`, `kayitlari_listele`, `id_ile_getir` gibi) toplanmıştır, endpoint'ler bunları çağırır. Tedarikçinin ürünlerle ilişkisi henüz yok, ekip olarak sonra karar verilecek.
 
+### Chatbot
+
+`http://127.0.0.1:8000/sohbet` adresindeki sayfadan stok, müşteri, sipariş ve tedarikçiler hakkında Türkçe soru sorulabilir. Chatbot kayıtları yalnızca okur. Çalışması için proje klasöründeki `.env` dosyasında `GEMINI_API_KEY` tanımlı olmalıdır (örnek: `.env.example`). Soru ve sorgu sonuçları Google Gemini API'ye gönderilir. Ayrıntılar: [docs/chatbot.md](docs/chatbot.md).
+
+## Ekran görüntüleri
+
+Görüntülerdeki veriler örnektir.
+
+### Kontrol paneli
+![Kontrol paneli](docs/ekran/panel.png)
+
+### Ürün listesi
+![Ürün listesi](docs/ekran/urunler.png)
+
+### Siparişler
+![Sipariş listesi](docs/ekran/siparisler.png)
+
+### Chatbot
+![Chatbot sayfası](docs/ekran/chatbot.png)
+
 ### Arayüz
 
 FastAPI ve Jinja2 ile hazırlanan ERP arayüzüne `http://127.0.0.1:8000/arayuz/` adresinden ulaşılabilir.
@@ -144,11 +169,12 @@ python -m uvicorn app.main:app --reload
 
 Endpoint'ler `http://127.0.0.1:8000/docs` adresinden denenebilir.
 
-## Sırada ne var
+## Geliştirme ve gelecek önerileri
 
-- SonarQube kalite raporu
-- Chatbot ile doğal dille sorgulama
-- Uygulamanın ekran görüntüleri
-- Geliştirme ve gelecek önerileri
+- Kullanıcı girişi ve yetkilendirme eklenmesi
+- Tedarikçilerin ürünlerle ilişkilendirilmesi ve satın alma siparişleri
+- Bir siparişte birden fazla ürün seçilebilmesi
+- Tablolar arasında veritabanı düzeyinde yabancı anahtar kısıtları
+- Chatbot'un önceki soruları hatırlayarak sohbeti sürdürebilmesi
 
 Çalışma kurallarımız (branch isimleri, commit mesajları) için [CONTRIBUTING.md](CONTRIBUTING.md) dosyasına bakabilirsiniz.

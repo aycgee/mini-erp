@@ -10,25 +10,21 @@ Yeni bir şey eklediğimizde daha önce çalışan yerlerin bozulmadığından e
 
 | Alan | Örnek kontroller | Test sayısı |
 |---|---|---|
-| Ürün ve stok | Ekleme, güncelleme, silme, yetersiz stok, düşük stok listesi | 14 |
-| Müşteri | Ekleme, güncelleme, silme, aynı e-postanın reddedilmesi | 14 |
-| Müşteri doğrulama | Geçersiz e-posta ve telefon | 7 |
-| Arayüz | Sayfaların açılması, formlar, rapor | 14 |
-| **Toplam** | | **49** |
+| Ürün ve stok | Ekleme, güncelleme, silme, yetersiz stok, düşük stok listesi | 19 |
+| Müşteri ve doğrulama | Kayıt işlemleri, aynı e-posta, geçersiz e-posta ve telefon | 23 |
+| Sipariş | Oluşturma, durum güncelleme, iptal, stok düşümü | 19 |
+| Tedarikçi | Kayıt işlemleri ve doğrulama | 15 |
+| Arayüz | Sayfaların açılması, formlar, rapor | 54 |
+| Chatbot | Model bağlantısı, sohbet sayfası, veritabanı sorguları | 51 |
+| **Toplam** | | **181** |
 
 ## Test türleri
 
-| Tür | Ne yapıyor | Sayı |
-|---|---|---|
-| Fonksiyon testi | `stok_dus` fonksiyonunu veritabanıyla birlikte doğrudan çağırır | 2 |
-| API testi | İstek gönderip dönen kodu ve veriyi kontrol eder | 33 |
-| Arayüz testi | HTML sayfalarını ve formları kontrol eder | 14 |
-
-Testlerimizin çoğu API testi. Uygulama küçük olduğu için asıl riskin istek, doğrulama ve veritabanının birlikte çalışmasında olduğunu düşünüyoruz. Veritabanından bağımsız birim testimiz henüz yok, iş kuralları arttıkça eklenebilir.
+Testlerde fonksiyonlar doğrudan çağrılır, API'ye istek gönderilir ve HTML sayfaları kontrol edilir. Chatbot testleri gerçek yapay zeka modelini çağırmaz.
 
 ## Test verisi
 
-Ürün, müşteri ve arayüz testleri geçici bir veritabanı kullanır. Gerçek `mini_erp.db` dosyasındaki kayıtlar değişmez.
+Veritabanı kullanan testler geçici bir veritabanı kullanır. Gerçek `mini_erp.db` dosyasındaki kayıtlar değişmez.
 
 ## Testleri çalıştırma
 
