@@ -13,6 +13,14 @@ router = APIRouter(prefix="/arayuz", tags=["Arayüz"])
 
 templates = Jinja2Templates(directory="app/templates")
 
+
+def para_bicimi(tutar: float) -> str:
+    """Tutarı Türkçe biçimde yazar: 16380 -> 16.380,00"""
+    return f"{tutar:,.2f}".translate(str.maketrans(",.", ".,"))
+
+
+templates.env.filters["para"] = para_bicimi
+
 EN_BUYUK_SAYI_METIN = f"{EN_BUYUK_SAYI:,}".replace(",", ".")
 
 URUNLER_HTML = "urunler.html"

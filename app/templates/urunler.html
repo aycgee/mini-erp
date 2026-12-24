@@ -273,7 +273,7 @@
 <section class="ozet-serit" aria-label="Stok özeti">
     <div class="mini-kpi">
         <div class="mini-kpi-etiket">Toplam Envanter Değeri</div>
-        <div class="mini-kpi-deger">{{ "%.2f"|format(sayac.deger) }}<span class="para-birimi">₺</span></div>
+        <div class="mini-kpi-deger">{{ (sayac.deger)|para }}<span class="para-birimi">₺</span></div>
     </div>
     <div class="mini-kpi">
         <div class="mini-kpi-etiket">Yeterli Stok (&gt;5)</div>
@@ -332,9 +332,9 @@
                             <strong>{{ urun.ad }}</strong>
                         </div>
                     </td>
-                    <td class="sayi-sutun">{{ "%.2f"|format(urun.fiyat) }}<span class="para-birimi">₺</span></td>
+                    <td class="sayi-sutun">{{ (urun.fiyat)|para }}<span class="para-birimi">₺</span></td>
                     <td class="sayi-sutun">{{ urun.stok_adedi }}</td>
-                    <td class="sayi-sutun"><strong>{{ "%.2f"|format(urun.fiyat * urun.stok_adedi) }}</strong><span class="para-birimi">₺</span></td>
+                    <td class="sayi-sutun"><strong>{{ (urun.fiyat * urun.stok_adedi)|para }}</strong><span class="para-birimi">₺</span></td>
                     <td>
                         {% if urun.stok_adedi == 0 %}
                         <span class="rozet rozet-kirmizi">Tükendi</span>

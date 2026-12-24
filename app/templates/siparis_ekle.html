@@ -246,7 +246,7 @@
                         data-stok="{{ urun.stok_adedi }}"
                         {% if form_veri and (form_veri.urun_id|string) == (urun.id|string) %}selected{% endif %}
                     >
-                        {{ urun.ad }} — {{ "%.2f"|format(urun.fiyat) }} ₺ (Stok: {{ urun.stok_adedi }})
+                        {{ urun.ad }} — {{ (urun.fiyat)|para }} ₺ (Stok: {{ urun.stok_adedi }})
                     </option>
                     {% endfor %}
                 </select>

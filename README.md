@@ -149,6 +149,10 @@ Görüntülerdeki veriler örnektir.
 ### Chatbot
 ![Chatbot sayfası](docs/ekran/chatbot.png)
 
+Soru yazım hatalarıyla yazıldığında da anlaşılabiliyor:
+
+![Yazım hatalı soruya cevap](docs/ekran/chatbot-yazim-hatasi.png)
+
 ### Arayüz
 
 FastAPI ve Jinja2 ile hazırlanan ERP arayüzüne `http://127.0.0.1:8000/arayuz/` adresinden ulaşılabilir.

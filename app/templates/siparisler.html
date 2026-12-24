@@ -268,7 +268,7 @@
 <section class="ozet-serit" aria-label="Sipariş özeti">
     <div class="mini-kpi">
         <div class="mini-kpi-etiket">Aktif Sipariş Tutarı</div>
-        <div class="mini-kpi-deger">{{ "%.2f"|format(sayac.aktif_tutar) }}<span class="para-birimi">₺</span></div>
+        <div class="mini-kpi-deger">{{ (sayac.aktif_tutar)|para }}<span class="para-birimi">₺</span></div>
     </div>
     <div class="mini-kpi">
         <div class="mini-kpi-etiket">Beklemede</div>
@@ -326,7 +326,7 @@
                         <a href="/arayuz/urunler/{{ siparis.urun_id }}/hareketler" class="urun-link">{{ siparis.urun_ad }}</a>
                     </td>
                     <td class="sayi-sutun">{{ siparis.adet }}</td>
-                    <td class="sayi-sutun"><strong>{{ "%.2f"|format(siparis.toplam_tutar) }}</strong><span class="para-birimi">₺</span></td>
+                    <td class="sayi-sutun"><strong>{{ (siparis.toplam_tutar)|para }}</strong><span class="para-birimi">₺</span></td>
                     <td class="sayi-sutun">{{ siparis.tarih }}</td>
                     <td>
                         {% if siparis.durum == 'onaylandı' %}
