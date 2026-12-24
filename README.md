@@ -12,7 +12,7 @@ Amacımız küçük bir işletmenin temel kayıtlarını sade bir uygulamada top
 
 | Kişi | Sorumluluk | Durum |
 |---|---|---|
-| Aycan Genç | Proje altyapısı (iskelet, veritabanı, CI), stok modülü, chatbot iskeleti ve stok sorguları | Tamamlandı |
+| Aycan Genç | Proje altyapısı (iskelet, veritabanı, CI/SonarCloud), stok modülü, chatbot iskeleti ve stok sorguları | Tamamlandı |
 | Beyza Özen | Müşteri modülü ve chatbot müşteri sorguları | Tamamlandı |
 | Sude Akgün | Sipariş modülü ve chatbot sipariş sorguları | Tamamlandı |
 | Selin Damla Akarca | Arayüz ve raporlama | Tamamlandı |
@@ -190,7 +190,7 @@ Endpoint'ler `http://127.0.0.1:8000/docs` adresinden denenebilir.
 ## Geliştirme ve gelecek önerileri
 
 - Kullanıcı girişi ve yetkilendirme eklenmesi
-- SonarQube'ün gösterdiği kod tekrarının azaltılması
+- Toplam kod tekrarını azaltmaya devam etmek (%10,5)
 - Tedarikçilerin ürünlerle ilişkilendirilmesi ve satın alma siparişleri
 - Bir siparişte birden fazla ürün seçilebilmesi
 - Tablolar arasında veritabanı düzeyinde yabancı anahtar kısıtları
