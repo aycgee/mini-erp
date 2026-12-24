@@ -421,7 +421,7 @@
         </div>
         <div>
             <div class="kpi-etiket">Toplam Stok Değeri</div>
-            <div class="kpi-deger">{{ "%.2f"|format(toplam_stok_degeri) }}<span class="para-birimi">₺</span></div>
+            <div class="kpi-deger">{{ (toplam_stok_degeri)|para }}<span class="para-birimi">₺</span></div>
             <div class="kpi-alt">Depodaki {{ toplam_stok_adedi }} adet ürünün toplam tutarı</div>
         </div>
     </div>
@@ -581,7 +581,7 @@
                         <td>
                             <a href="/arayuz/urunler/{{ urun.id }}/hareketler" class="urun-link"><strong>{{ urun.ad }}</strong></a>
                         </td>
-                        <td class="sayi-sutun">{{ "%.2f"|format(urun.fiyat) }} ₺</td>
+                        <td class="sayi-sutun">{{ (urun.fiyat)|para }} ₺</td>
                         <td class="sayi-sutun">{{ urun.stok_adedi }}</td>
                         <td>
                             {% if urun.stok_adedi == 0 %}

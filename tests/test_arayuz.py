@@ -37,7 +37,7 @@ def test_urunler_sayfasi_listeler():
     assert cevap.status_code == 200
     assert "text/html" in cevap.headers["content-type"]
     assert "Defter" in cevap.text
-    assert "25.00" in cevap.text
+    assert "25,00" in cevap.text
 
 
 def test_musteriler_sayfasi_listeler():
@@ -66,7 +66,7 @@ def test_rapor_sayfasi_hesaplar():
 
     assert cevap.status_code == 200
     assert "text/html" in cevap.headers["content-type"]
-    assert "1030.00" in cevap.text
+    assert "1.030,00" in cevap.text
     assert "Kalem" in cevap.text
 
 
@@ -74,7 +74,7 @@ def test_bos_rapor_sayfasi_acilir():
     cevap = client.get("/arayuz/rapor")
 
     assert cevap.status_code == 200
-    assert "0.00" in cevap.text
+    assert "0,00" in cevap.text
 
 
 def test_urun_ekle_formu_acilir():
@@ -93,7 +93,7 @@ def test_urun_ekle_formu_kaydeder():
 
     assert cevap.status_code == 200
     assert "Silgi" in cevap.text
-    assert "15.00" in cevap.text
+    assert "15,00" in cevap.text
 
 
 def test_urun_ekle_gecersiz_veri_hata_verir():
@@ -175,7 +175,7 @@ def test_urun_duzenle_kaydeder_ve_kendi_adini_korur():
 
     assert cevap.status_code == 200
     assert "Kayıt başarıyla güncellendi." in cevap.text
-    assert "20.00" in cevap.text
+    assert "20,00" in cevap.text
     guncel = client.get(f"/urunler/{eklenen['id']}").json()
     assert guncel["ad"] == "tükenmez kalem"
     assert guncel["fiyat"] == 20.0
@@ -560,7 +560,7 @@ def test_siparisler_sayfasi_listeler():
     assert "text/html" in cevap.headers["content-type"]
     assert "Deniz Aydın" in cevap.text
     assert "Mouse" in cevap.text
-    assert "300.00" in cevap.text
+    assert "300,00" in cevap.text
     assert "Beklemede" in cevap.text
 
 
@@ -1017,7 +1017,7 @@ def test_ana_sayfa_kpi_ve_kritik_stok_gosterir():
 
     assert cevap.status_code == 200
     assert "Mini ERP Kontrol Paneli" in cevap.text
-    assert "500.00" in cevap.text
+    assert "500,00" in cevap.text
     assert "Toner" in cevap.text
     assert "Kritik Stok" in cevap.text
 
