@@ -1,8 +1,6 @@
-import sqlite3
-
 from fastapi import APIRouter, HTTPException
 
-from app import database
+from app import database, kisi_kayitlari
 from app.models.musteri import Musteri, MusteriOlustur
 
 router = APIRouter(prefix="/musteriler", tags=["Müşteriler"])
@@ -18,55 +16,28 @@ SIPARISI_OLAN_MUSTERI = "Siparişi olan müşteri silinemez"
 # Müşteriler SQLite'ta tutulur. Endpoint'ler sadece bu fonksiyonları çağırır.
 
 
-def _satirdan_musteri(satir) -> Musteri:
-    return Musteri(**dict(satir))
-
-
 def kayit_ekle(yeni: MusteriOlustur) -> Musteri:
-    try:
-        with database.baglanti() as conn:
-            imlec = conn.execute(
-                "INSERT INTO musteriler (ad, telefon, eposta, adres) VALUES (?, ?, ?, ?)",
-                (yeni.ad, yeni.telefon, yeni.eposta, yeni.adres),
-            )
-            musteri_id = imlec.lastrowid
-    except sqlite3.IntegrityError:
-        raise HTTPException(status_code=409, detail=EPOSTA_ZATEN_KAYITLI)
-    return Musteri(id=musteri_id, **yeni.model_dump())
+    return kisi_kayitlari.kayit_ekle("musteriler", yeni, Musteri, EPOSTA_ZATEN_KAYITLI)
 
 
 def kayitlari_listele() -> list[Musteri]:
-    with database.baglanti() as conn:
-        satirlar = conn.execute("SELECT * FROM musteriler ORDER BY id").fetchall()
-    return [_satirdan_musteri(satir) for satir in satirlar]
+    return kisi_kayitlari.kayitlari_listele("musteriler", Musteri)
 
 
 def id_ile_getir(musteri_id: int) -> Musteri | None:
-    with database.baglanti() as conn:
-        satir = conn.execute("SELECT * FROM musteriler WHERE id = ?", (musteri_id,)).fetchone()
-    return _satirdan_musteri(satir) if satir is not None else None
+    return kisi_kayitlari.id_ile_getir("musteriler", musteri_id, Musteri)
 
 
 def eposta_ile_getir(eposta: str) -> Musteri | None:
-    # Tabloda e-posta büyük/küçük harfe duyarsız karşılaştırılır
-    with database.baglanti() as conn:
-        satir = conn.execute("SELECT * FROM musteriler WHERE eposta = ?", (eposta,)).fetchone()
-    return _satirdan_musteri(satir) if satir is not None else None
+    return kisi_kayitlari.eposta_ile_getir("musteriler", eposta, Musteri)
 
 
 def kayit_guncelle(musteri_id: int, yeni: MusteriOlustur) -> Musteri:
-    # Id değişmez, sadece diğer alanlar güncellenir
-    with database.baglanti() as conn:
-        conn.execute(
-            "UPDATE musteriler SET ad = ?, telefon = ?, eposta = ?, adres = ? WHERE id = ?",
-            (yeni.ad, yeni.telefon, yeni.eposta, yeni.adres, musteri_id),
-        )
-    return Musteri(id=musteri_id, **yeni.model_dump())
+    return kisi_kayitlari.kayit_guncelle("musteriler", musteri_id, yeni, Musteri)
 
 
 def kayit_sil(musteri_id: int) -> None:
-    with database.baglanti() as conn:
-        conn.execute("DELETE FROM musteriler WHERE id = ?", (musteri_id,))
+    kisi_kayitlari.kayit_sil("musteriler", musteri_id)
 
 
 def siparisi_var_mi(musteri_id: int) -> bool:

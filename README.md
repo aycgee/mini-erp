@@ -56,16 +56,17 @@ Yapay zekanın önerdiği kodlar çalıştırılıp testlerle doğrulandı, anla
 
 Ayrıntılar için [test stratejisi](docs/test-strategy.md).
 
-**SonarQube Cloud** taraması her PR'da ve `main` dalında otomatik çalışır. 24 Aralık 2026 sonuçları:
+**SonarQube Cloud** taraması her PR'da ve `main` dalında otomatik çalışır. 24 Aralık 2026 tarihli son analiz:
 
 | Ölçüt | Sonuç |
 |---|---|
 | Quality Gate | Geçti |
 | Test kapsamı | %96,8 |
-| Güvenilirlik | A (0 bulgu) |
-| Bakım yapılabilirlik | A (0 bulgu) |
-| Güvenlik | İlk taramada 1 düşük önemde bulgu (B); Chart.js için bütünlük kontrolü eklenerek giderildi |
-| Kod tekrarı | %25,7 (iyileştirilecek) |
+| Güvenilirlik | A (0 yeni bulgu) |
+| Bakım yapılabilirlik | A (0 yeni bulgu) |
+| Güvenlik | Chart.js bütünlük kontrolü eklendi; son analizde 0 yeni güvenlik bulgusu |
+| Yeni koddaki tekrar | %0 |
+| Toplam kod tekrarı | %25,7 (azaltma çalışması sürüyor; yeni ölçüm bir sonraki analizde) |
 
 Testleri çalıştırmak için (sanal ortam açıkken):
 
@@ -80,7 +81,11 @@ flowchart LR
     A[Pull request veya main'e kod] --> B[GitHub Actions]
     B --> C[Paketler kurulur]
     C --> D[Testler çalışır]
-    D --> E[Yeşil tik veya kırmızı çarpı]
+    D -->|Başarılı| E[SonarCloud kod analizi]
+    E --> F{Quality Gate}
+    F -->|Geçti| G[Yeşil tik]
+    D -->|Başarısız| H[Kırmızı çarpı]
+    F -->|Kaldı| H
 ```
 
 Ayar dosyası: `.github/workflows/test.yml`
