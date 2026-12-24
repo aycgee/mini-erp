@@ -56,7 +56,16 @@ Yapay zekanın önerdiği kodlar çalıştırılıp testlerle doğrulandı, anla
 
 Ayrıntılar için [test stratejisi](docs/test-strategy.md).
 
-**SonarQube:** Henüz taranmadı, sonuç buraya eklenecek.
+**SonarQube Cloud** taraması her PR'da ve `main` dalında otomatik çalışır. 24 Aralık 2026 sonuçları:
+
+| Ölçüt | Sonuç |
+|---|---|
+| Quality Gate | Geçti |
+| Test kapsamı | %96,8 |
+| Güvenilirlik | A (0 bulgu) |
+| Bakım yapılabilirlik | A (0 bulgu) |
+| Güvenlik | İlk taramada 1 düşük önemde bulgu (B); Chart.js için bütünlük kontrolü eklenerek giderildi |
+| Kod tekrarı | %25,7 (iyileştirilecek) |
 
 Testleri çalıştırmak için (sanal ortam açıkken):
 
@@ -176,6 +185,7 @@ Endpoint'ler `http://127.0.0.1:8000/docs` adresinden denenebilir.
 ## Geliştirme ve gelecek önerileri
 
 - Kullanıcı girişi ve yetkilendirme eklenmesi
+- SonarQube'ün gösterdiği kod tekrarının azaltılması
 - Tedarikçilerin ürünlerle ilişkilendirilmesi ve satın alma siparişleri
 - Bir siparişte birden fazla ürün seçilebilmesi
 - Tablolar arasında veritabanı düzeyinde yabancı anahtar kısıtları
