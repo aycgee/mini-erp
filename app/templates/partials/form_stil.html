@@ -1,0 +1,170 @@
+<style>
+    .form-sayfa {
+        display: contents;
+        --form-tema-arka-plan: var(--info-bg);
+        --form-tema-renk: var(--primary-deep);
+        --form-tema-kenarlik: var(--info-border);
+        --form-kural-arka-plan: linear-gradient(160deg, #ffffff 0%, #f5f8ff 100%);
+        --form-kural-kenarlik: rgba(37, 99, 235, 0.16);
+    }
+    .form-sayfa--purple {
+        --form-tema-arka-plan: var(--purple-bg);
+        --form-tema-renk: #6d28d9;
+        --form-tema-kenarlik: var(--purple-border);
+        --form-kural-arka-plan: linear-gradient(160deg, #ffffff 0%, #f8f5ff 100%);
+        --form-kural-kenarlik: rgba(109, 40, 217, 0.16);
+    }
+    .form-sayfa--indigo {
+        --form-tema-arka-plan: var(--indigo-bg);
+        --form-tema-renk: #4338ca;
+        --form-tema-kenarlik: var(--indigo-border);
+        --form-kural-arka-plan: linear-gradient(160deg, #ffffff 0%, #f5f6ff 100%);
+        --form-kural-kenarlik: rgba(67, 56, 202, 0.16);
+    }
+    .modul-baslik-kart {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 18px;
+        padding: 22px 24px;
+        margin-bottom: 18px;
+        box-shadow: var(--shadow-card);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+    }
+    .modul-baslik-sol {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+    .modul-buyuk-ikon {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        background: var(--form-tema-arka-plan);
+        color: var(--form-tema-renk);
+        border: 1px solid var(--form-tema-kenarlik);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+    .modul-buyuk-ikon svg {
+        width: 22px;
+        height: 22px;
+    }
+    .form-duzen {
+        display: grid;
+        grid-template-columns: minmax(0, 1.45fr) minmax(260px, 0.85fr);
+        gap: 20px;
+        align-items: start;
+    }
+    .baslik-aksiyonlar {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+    .kart-alt-baslik {
+        margin: 0 0 18px;
+        font-size: 15.5px;
+        font-weight: 700;
+        letter-spacing: -0.015em;
+        color: var(--text-main);
+    }
+    .form-iki-sutun {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
+    .form-grup {
+        margin-bottom: 16px;
+    }
+    .form-etiket {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-secondary);
+    }
+    .form-input {
+        width: 100%;
+        padding: 11px 13px;
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-md);
+        background: var(--bg-subtle);
+        color: var(--text-main);
+        font-family: inherit;
+        font-size: 14px;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+    .form-input:focus {
+        outline: none;
+        background: var(--bg-card);
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+    .alan-ipucu {
+        margin: 5px 0 0;
+        font-size: 12px;
+        color: var(--text-muted);
+    }
+    .form-aksiyon {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 22px;
+        padding-top: 18px;
+        border-top: 1px solid var(--border-color);
+        flex-wrap: wrap;
+    }
+    .kural-kart {
+        background: var(--form-kural-arka-plan);
+        border-color: var(--form-kural-kenarlik);
+    }
+    .kural-liste {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+    .kural-oge {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        font-size: 13px;
+        color: var(--text-secondary);
+    }
+    .kural-ikon {
+        width: 22px;
+        height: 22px;
+        border-radius: 7px;
+        background: var(--form-tema-arka-plan);
+        color: var(--form-tema-renk);
+        border: 1px solid var(--form-tema-kenarlik);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        margin-top: 1px;
+    }
+    .kural-ikon svg {
+        width: 13px;
+        height: 13px;
+    }
+    @media (max-width: 860px) {
+        .form-duzen {
+            grid-template-columns: 1fr;
+        }
+    }
+    @media (max-width: 560px) {
+        .form-iki-sutun {
+            grid-template-columns: 1fr;
+            gap: 0;
+        }
+    }
+</style>
