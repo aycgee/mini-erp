@@ -1,54 +1,9 @@
 {% extends "base.html" %}
 
 {% block ekstra_stil %}
+{% include "partials/form_stil.html" %}
+
 <style>
-    .modul-baslik-kart {
-        background: var(--bg-card);
-        border: 1px solid var(--border-color);
-        border-radius: 18px;
-        padding: 22px 24px;
-        margin-bottom: 18px;
-        box-shadow: var(--shadow-card);
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 16px;
-        flex-wrap: wrap;
-    }
-    .modul-baslik-sol {
-        display: flex;
-        align-items: center;
-        gap: 15px;
-        min-width: 0;
-    }
-    .modul-buyuk-ikon {
-        width: 48px;
-        height: 48px;
-        border-radius: 14px;
-        background: var(--info-bg);
-        color: var(--primary-deep);
-        border: 1px solid var(--info-border);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        flex-shrink: 0;
-    }
-    .modul-buyuk-ikon svg {
-        width: 22px;
-        height: 22px;
-    }
-    .baslik-satir {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        flex-wrap: wrap;
-    }
-    .baslik-aksiyonlar {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        flex-wrap: wrap;
-    }
     .ozet-grid {
         display: grid;
         grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -78,10 +33,6 @@
         letter-spacing: -0.025em;
         color: var(--text-main);
         font-variant-numeric: tabular-nums;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        flex-wrap: wrap;
     }
     .ozet-alt {
         margin-top: 6px;
@@ -102,30 +53,6 @@
         grid-template-columns: 1fr 1fr auto;
         gap: 14px;
         align-items: end;
-    }
-    .form-etiket {
-        display: block;
-        margin-bottom: 6px;
-        font-size: 13px;
-        font-weight: 600;
-        color: var(--text-secondary);
-    }
-    .form-input {
-        width: 100%;
-        padding: 10px 13px;
-        border: 1px solid var(--border-strong);
-        border-radius: var(--radius-md);
-        background: var(--bg-subtle);
-        color: var(--text-main);
-        font-family: inherit;
-        font-size: 14px;
-        transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
-    }
-    .form-input:focus {
-        outline: none;
-        background: var(--bg-card);
-        border-color: var(--primary);
-        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
     }
     .onizleme-serit {
         margin-top: 14px;
@@ -167,13 +94,6 @@
         margin-bottom: 16px;
         flex-wrap: wrap;
     }
-    .kart-baslik h2 {
-        margin: 0;
-        font-size: 15.5px;
-        font-weight: 700;
-        letter-spacing: -0.015em;
-        color: var(--text-main);
-    }
     .tablo-kapsayici {
         overflow-x: auto;
     }
@@ -208,6 +128,8 @@
 {% endblock %}
 
 {% block icerik %}
+<div class="form-sayfa form-sayfa--info form-sayfa--compact">
+
 {% set max_sayi = en_buyuk_sayi if en_buyuk_sayi is defined and en_buyuk_sayi else 1000000000 %}
 {% set max_metin = "{:,}".format(max_sayi).replace(",", ".") %}
 {% set sayac = namespace(giris=0, cikis=0) %}
@@ -367,6 +289,7 @@
         <p>Yukarıdaki formdan giriş veya çıkış yaptığınızda hareket kayıtları burada listelenir.</p>
     </div>
     {% endif %}
+</div>
 </div>
 {% endblock %}
 

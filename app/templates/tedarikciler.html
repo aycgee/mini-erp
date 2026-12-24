@@ -1,48 +1,9 @@
 {% extends "base.html" %}
 
 {% block ekstra_stil %}
+{% include "partials/form_stil.html" %}
+
 <style>
-    .modul-baslik-kart {
-        background: var(--bg-card);
-        border: 1px solid var(--border-color);
-        border-radius: 18px;
-        padding: 22px 24px;
-        margin-bottom: 18px;
-        box-shadow: var(--shadow-card);
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 16px;
-        flex-wrap: wrap;
-    }
-    .modul-baslik-sol {
-        display: flex;
-        align-items: center;
-        gap: 15px;
-        min-width: 0;
-    }
-    .modul-buyuk-ikon {
-        width: 48px;
-        height: 48px;
-        border-radius: 14px;
-        background: var(--indigo-bg);
-        color: #4338ca;
-        border: 1px solid var(--indigo-border);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        flex-shrink: 0;
-    }
-    .modul-buyuk-ikon svg {
-        width: 22px;
-        height: 22px;
-    }
-    .baslik-satir {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        flex-wrap: wrap;
-    }
     .ozet-serit {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -94,23 +55,6 @@
         height: 16px;
         color: var(--text-muted);
         pointer-events: none;
-    }
-    .arama-input {
-        width: 100%;
-        padding: 10px 14px 10px 38px;
-        border: 1px solid var(--border-strong);
-        border-radius: var(--radius-md);
-        background: var(--bg-subtle);
-        color: var(--text-main);
-        font-family: inherit;
-        font-size: 13.5px;
-        transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
-    }
-    .arama-input:focus {
-        outline: none;
-        background: var(--bg-card);
-        border-color: var(--primary);
-        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
     }
     .sonuc-sayisi {
         font-size: 12.5px;
@@ -167,6 +111,8 @@
 {% endblock %}
 
 {% block icerik %}
+<div class="form-sayfa form-sayfa--indigo">
+
 {% set sayac = namespace(adresli=0) %}
 {% for tedarikci in tedarikciler %}
     {% if tedarikci.adres and tedarikci.adres|trim %}
@@ -274,6 +220,7 @@
         <a href="/arayuz/tedarikciler/ekle" class="btn-birincil btn-kucuk">+ Yeni Tedarikçi Ekle</a>
     </div>
     {% endif %}
+</div>
 </div>
 {% endblock %}
 

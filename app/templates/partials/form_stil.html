@@ -6,6 +6,8 @@
         --form-tema-kenarlik: var(--info-border);
         --form-kural-arka-plan: linear-gradient(160deg, #ffffff 0%, #f5f8ff 100%);
         --form-kural-kenarlik: rgba(37, 99, 235, 0.16);
+        --form-input-padding: 11px 13px;
+        --form-sidebar-width: minmax(260px, 0.85fr);
     }
     .form-sayfa--purple {
         --form-tema-arka-plan: var(--purple-bg);
@@ -20,6 +22,22 @@
         --form-tema-kenarlik: var(--indigo-border);
         --form-kural-arka-plan: linear-gradient(160deg, #ffffff 0%, #f5f6ff 100%);
         --form-kural-kenarlik: rgba(67, 56, 202, 0.16);
+    }
+    .form-sayfa--teal {
+        --form-tema-arka-plan: var(--teal-bg);
+        --form-tema-renk: #0f766e;
+        --form-tema-kenarlik: var(--teal-border);
+        --form-kural-arka-plan: linear-gradient(160deg, #ffffff 0%, #f0fdfa 100%);
+        --form-kural-kenarlik: rgba(15, 118, 110, 0.18);
+        --form-sidebar-width: minmax(270px, 0.85fr);
+    }
+    .form-sayfa--success {
+        --form-tema-arka-plan: var(--success-bg);
+        --form-tema-renk: #059669;
+        --form-tema-kenarlik: var(--success-border);
+    }
+    .form-sayfa--compact {
+        --form-input-padding: 10px 13px;
     }
     .modul-baslik-kart {
         background: var(--bg-card);
@@ -38,6 +56,7 @@
         display: flex;
         align-items: center;
         gap: 15px;
+        min-width: 0;
     }
     .modul-buyuk-ikon {
         width: 48px;
@@ -57,22 +76,30 @@
     }
     .form-duzen {
         display: grid;
-        grid-template-columns: minmax(0, 1.45fr) minmax(260px, 0.85fr);
+        grid-template-columns: minmax(0, 1.45fr) var(--form-sidebar-width);
         gap: 20px;
         align-items: start;
     }
-    .baslik-aksiyonlar {
+    .baslik-aksiyonlar,
+    .baslik-satir,
+    .ozet-deger {
         display: flex;
         align-items: center;
         gap: 10px;
         flex-wrap: wrap;
     }
-    .kart-alt-baslik {
-        margin: 0 0 18px;
+    .kart-alt-baslik,
+    .kart-baslik h2 {
         font-size: 15.5px;
         font-weight: 700;
         letter-spacing: -0.015em;
         color: var(--text-main);
+    }
+    .kart-alt-baslik {
+        margin: 0 0 18px;
+    }
+    .kart-baslik h2 {
+        margin: 0;
     }
     .form-iki-sutun {
         display: grid;
@@ -82,29 +109,52 @@
     .form-grup {
         margin-bottom: 16px;
     }
-    .form-etiket {
+    .form-etiket,
+    .soru-etiket {
         display: block;
         margin-bottom: 6px;
         font-size: 13px;
         font-weight: 600;
         color: var(--text-secondary);
     }
-    .form-input {
-        width: 100%;
-        padding: 11px 13px;
+    .form-input,
+    .arama-input,
+    .soru-kutusu {
         border: 1px solid var(--border-strong);
         border-radius: var(--radius-md);
         background: var(--bg-subtle);
         color: var(--text-main);
         font-family: inherit;
+    }
+    .form-input {
+        width: 100%;
+        padding: var(--form-input-padding);
         font-size: 14px;
         transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
     }
-    .form-input:focus {
+    .arama-input {
+        width: 100%;
+        padding: 10px 14px 10px 38px;
+        font-size: 13.5px;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+    .soru-kutusu {
+        width: 100%;
+        padding: 11px 13px;
+        font-size: 14px;
+        flex: 1;
+        min-width: 0;
+    }
+    .form-input:focus,
+    .arama-input:focus,
+    .soru-kutusu:focus {
         outline: none;
         background: var(--bg-card);
         border-color: var(--primary);
         box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+    .soru-kutusu:focus {
+        background: var(--bg-subtle);
     }
     .alan-ipucu {
         margin: 5px 0 0;

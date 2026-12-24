@@ -1,42 +1,9 @@
 {% extends "base.html" %}
 
 {% block ekstra_stil %}
+{% include "partials/form_stil.html" %}
+
 <style>
-    .modul-baslik-kart {
-        background: var(--bg-card);
-        border: 1px solid var(--border-color);
-        border-radius: 18px;
-        padding: 22px 24px;
-        margin-bottom: 18px;
-        box-shadow: var(--shadow-card);
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 16px;
-        flex-wrap: wrap;
-    }
-    .modul-baslik-sol {
-        display: flex;
-        align-items: center;
-        gap: 15px;
-        min-width: 0;
-    }
-    .modul-buyuk-ikon {
-        width: 48px;
-        height: 48px;
-        border-radius: 14px;
-        background: var(--success-bg);
-        color: #059669;
-        border: 1px solid var(--success-border);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        flex-shrink: 0;
-    }
-    .modul-buyuk-ikon svg {
-        width: 22px;
-        height: 22px;
-    }
     .btn-ikon {
         width: 16px;
         height: 16px;
@@ -135,13 +102,6 @@
         margin-bottom: 16px;
         flex-wrap: wrap;
     }
-    .kart-baslik h2 {
-        margin: 0;
-        font-size: 15.5px;
-        font-weight: 700;
-        letter-spacing: -0.015em;
-        color: var(--text-main);
-    }
     .tablo-kapsayici {
         overflow-x: auto;
     }
@@ -197,6 +157,8 @@
 {% endblock %}
 
 {% block icerik %}
+<div class="form-sayfa form-sayfa--success">
+
 {% set sayac = namespace(toplam_adet=0, tukendi=0, kritik=0) %}
 {% for urun in urunler %}
     {% set sayac.toplam_adet = sayac.toplam_adet + urun.stok_adedi %}
@@ -381,6 +343,7 @@
         <a href="/arayuz/urunler/ekle" class="btn-birincil btn-kucuk yazdir-gizle">+ Yeni Ürün Ekle</a>
     </div>
     {% endif %}
+</div>
 </div>
 {% endblock %}
 
