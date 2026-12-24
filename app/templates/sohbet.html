@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block ekstra_stil %}
+<style>
+    .soru-etiket {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-secondary);
+    }
+    .soru-satiri {
+        display: flex;
+        gap: 10px;
+    }
+    .soru-kutusu {
+        flex: 1;
+        min-width: 0;
+        padding: 11px 13px;
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-md);
+        background: var(--bg-subtle);
+        color: var(--text-main);
+        font-family: inherit;
+        font-size: 14px;
+    }
+    .soru-kutusu:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+    .cevap-alani {
+        margin-top: 18px;
+        padding: 16px;
+        min-height: 110px;
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        background: var(--bg-subtle);
+        font-size: 14px;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+    .cevap-alani.bekliyor {
+        color: var(--text-muted);
+    }
+    .cevap-alani.hata {
+        background: var(--danger-bg);
+        border-color: var(--danger-border);
+        color: var(--danger-text);
+    }
+</style>
+{% endblock %}
+
+{% block icerik %}
+<div class="sayfa-ust">
+    <div>
+        <h1>{{ baslik }}</h1>
+        <p class="alt-aciklama">Stok, müşteri, sipariş ve tedarikçiler hakkında soru sorun. Chatbot kayıtları değiştirmez.</p>
+    </div>
+</div>
+
+<div class="kart">
+    <form id="sohbet-formu">
+        <label for="soru" class="soru-etiket">Sorunuz</label>
+        <div class="soru-satiri">
+            <input type="text" id="soru" class="soru-kutusu" maxlength="500" autocomplete="off" placeholder="Örn: Hangi ürünlerin stoğu azaldı?">
+            <button type="submit" id="gonder" class="btn-birincil">Gönder</button>
+        </div>
+    </form>
+    <div id="cevap" class="cevap-alani bekliyor" role="status" aria-live="polite">Cevap burada görünecek.</div>
+</div>
+{% endblock %}
+
+{% block ekstra_script %}
+<script>
+    const form = document.getElementById("sohbet-formu");
+    const soruKutusu = document.getElementById("soru");
+    const gonderDugmesi = document.getElementById("gonder");
+    const cevapAlani = document.getElementById("cevap");
+
+    function cevapGoster(metin, durum = "") {
+        // textContent kullanılır: cevaptaki metin HTML olarak çalıştırılmaz
+        cevapAlani.textContent = metin;
+        cevapAlani.className = `cevap-alani ${durum}`;
+    }
+
+    form.addEventListener("submit", async (olay) => {
+        olay.preventDefault();
+        if (gonderDugmesi.disabled) return;
+
+        const soru = soruKutusu.value.trim();
+        if (!soru) {
+            cevapGoster("Lütfen bir soru yazın.", "hata");
+            soruKutusu.focus();
+            return;
+        }
+
+        gonderDugmesi.disabled = true;
+        cevapGoster("Düşünüyor...", "bekliyor");
+        try {
+            const yanit = await fetch("/chatbot/sor", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ soru }),
+            });
+            if (!yanit.ok) throw new Error(`Sunucu hatası: ${yanit.status}`);
+            const veri = await yanit.json();
+            cevapGoster(veri.cevap);
+        } catch (hata) {
+            console.error(hata);
+            cevapGoster("Bir hata oluştu, lütfen daha sonra tekrar deneyin.", "hata");
+        } finally {
+            gonderDugmesi.disabled = false;
+        }
+    });
+</script>
+{% endblock %}
