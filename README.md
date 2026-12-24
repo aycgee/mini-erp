@@ -56,17 +56,17 @@ Yapay zekanın önerdiği kodlar çalıştırılıp testlerle doğrulandı, anla
 
 Ayrıntılar için [test stratejisi](docs/test-strategy.md).
 
-**SonarQube Cloud** taraması her PR'da ve `main` dalında otomatik çalışır. 24 Aralık 2026 tarihli son analiz:
+**SonarQube Cloud** taraması her PR'da ve `main` dalında otomatik çalışır. `main` dalındaki `b43b739` analiz sonuçları (24 Aralık 2026):
 
 | Ölçüt | Sonuç |
 |---|---|
 | Quality Gate | Geçti |
-| Test kapsamı | %96,8 |
-| Güvenilirlik | A (0 yeni bulgu) |
-| Bakım yapılabilirlik | A (0 yeni bulgu) |
-| Güvenlik | Chart.js bütünlük kontrolü eklendi; son analizde 0 yeni güvenlik bulgusu |
-| Yeni koddaki tekrar | %0 |
-| Toplam kod tekrarı | %25,7 (azaltma çalışması sürüyor; yeni ölçüm bir sonraki analizde) |
+| Test kapsamı | %97,1 |
+| Güvenilirlik | A (0 açık bulgu) |
+| Bakım yapılabilirlik | A (0 açık bulgu) |
+| Güvenlik | 0 açık bulgu; Chart.js bütünlük kontrolü mevcut |
+| Yeni koddaki tekrar | %2,22 (Quality Gate sınırı: en fazla %3) |
+| Toplam kod tekrarı | %10,5 (önceki ölçüm: %25,7) |
 
 Testleri çalıştırmak için (sanal ortam açıkken):
 
