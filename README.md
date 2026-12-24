@@ -2,7 +2,7 @@
 
 ![Testler](https://github.com/aycgee/mini-erp/actions/workflows/test.yml/badge.svg)
 
-Küçük işletmelerin stok, sipariş ve müşteri kayıtlarını tek yerden tutabileceği basit bir ERP uygulaması. Python, FastAPI ve SQLite kullanıyoruz. Üniversitedeki dönem projemiz olarak grupça geliştiriyoruz.
+Küçük işletmelerin stok, sipariş ve müşteri kayıtlarını tek yerden tutabileceği basit bir ERP uygulaması. Python, FastAPI ve SQLite kullanıyoruz. 
 
 ## Amaç ve vizyon
 
