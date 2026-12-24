@@ -26,10 +26,10 @@ Amacımız küçük bir işletmenin temel kayıtlarını sade bir uygulamada top
 | Stok modülü | Claude, GitHub Copilot |
 | Veritabanı bağlantısı | Claude |
 | Stok testleri | Claude |
-| Müşteri modülü ve veritabanına geçişi | Claude |
-| CI hattı | Claude |
+| Müşteri modülü ve veritabanına geçişi | Claude, GitHub Copilot |
+| CI hattı | Claude, GitHub Copilot |
 | Kod inceleme ve hata ayıklama | Claude, GitHub Copilot |
-| README düzenleme | Claude |
+| README düzenleme | Claude, GitHub Copilot |
 | Chatbot iskeleti ve stok sorguları | Claude |
 | Chatbot müşteri sorguları | Claude |
 | Chatbot sipariş sorguları | Gemini |
@@ -37,7 +37,7 @@ Amacımız küçük bir işletmenin temel kayıtlarını sade bir uygulamada top
 | Chatbot'un çalışırken kullandığı model | Google Gemini API |
 | Arayüz ve raporlama | Gemini, Claude, GitHub Copilot |
 | Sipariş modülü ve testleri | Gemini |
-| Tedarikçi modülü ve testleri | Claude |
+| Tedarikçi modülü ve testleri | Claude, GitHub Copilot |
 
 Yapay zekanın önerdiği kodlar çalıştırılıp testlerle doğrulandı, anlaşılmayan yerler sorularak öğrenildi.
 
