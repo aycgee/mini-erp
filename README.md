@@ -6,13 +6,15 @@ Küçük işletmelerin stok, sipariş ve müşteri kayıtlarını tek yerden tut
 
 ## Amaç ve vizyon
 
-Amacımız küçük bir işletmenin temel kayıtlarını sade bir uygulamada toplamak. İleride bir chatbot ile "kaç kalem kaldı?" gibi doğal dille soru sorup stok bilgisi alınabilmesini istiyoruz.
+Amacımız küçük bir işletmenin günlük kayıt işlerini kolaylaştırmak ve aradığı bilgiye hızlıca ulaşmasını sağlamak.
+
+Projedeki bir diğer amacımız, bir uygulamayı yapay zeka araçlarıyla birlikte baştan sona geliştirmekti. Hangi aracı nerede kullandığımız [Yapay zeka kullanımı](#yapay-zeka-kullanımı) tablosunda ayrıca belirtilmiştir.
 
 ## Ekip ve görev dağılımı
 
 | Kişi | Sorumluluk | Durum |
 |---|---|---|
-| Aycan Genç | Proje altyapısı (iskelet, veritabanı, CI/SonarCloud), stok modülü, chatbot iskeleti ve stok sorguları | Tamamlandı |
+| Aycan Genç | Proje altyapısı (iskelet, veritabanı, CI/SonarQube Cloud), stok modülü, chatbot iskeleti ve stok sorguları | Tamamlandı |
 | Beyza Özen | Müşteri modülü ve chatbot müşteri sorguları | Tamamlandı |
 | Sude Akgün | Sipariş modülü ve chatbot sipariş sorguları | Tamamlandı |
 | Selin Damla Akarca | Arayüz ve raporlama | Tamamlandı |
@@ -81,7 +83,7 @@ flowchart LR
     A[Pull request veya main'e kod] --> B[GitHub Actions]
     B --> C[Paketler kurulur]
     C --> D[Testler çalışır]
-    D -->|Başarılı| E[SonarCloud kod analizi]
+    D -->|Başarılı| E[SonarQube Cloud kod analizi]
     E --> F{Quality Gate}
     F -->|Geçti| G[Yeşil tik]
     D -->|Başarısız| H[Kırmızı çarpı]
@@ -105,7 +107,7 @@ Ayar dosyası: `.github/workflows/test.yml`
 | `GET /urunler/dusuk-stok?esik=5` | Stoğu azalan ürünleri listeler |
 | `GET /urunler/{id}/hareketler` | Ürünün stok giriş ve çıkış geçmişini listeler |
 
-Ürünler SQLite'ta tutuluyor. Aynı isim kontrolü güncellemede de geçerli. Fiyat, stok ve miktar en fazla 1 milyar olabilir. Sipariş ve iptaller dahil tüm stok değişiklikleri geçmişe kaydedilir. Sipariş modülü stok düşmek için `stok_dus` fonksiyonunu kullanabilir.
+Ürünler SQLite'ta tutuluyor. Aynı isim kontrolü güncellemede de geçerli. Fiyat, stok ve miktar en fazla 1 milyar olabilir. Sipariş ve iptaller dahil tüm stok değişiklikleri geçmişe kaydedilir. Sipariş modülü stok düşmek için `stok_dus` fonksiyonunu kullanır.
 
 ### Müşteri
 
@@ -141,11 +143,32 @@ Siparişler SQLite'ta tutuluyor. Sipariş oluşturulurken müşteri varlığı `
 | `PUT /tedarikciler/{id}` | Tedarikçiyi günceller (id değişmez). E-posta başka bir tedarikçide kayıtlıysa `409` |
 | `DELETE /tedarikciler/{id}` | Tedarikçiyi siler, yoksa `404`. Silinen id tekrar kullanılmaz |
 
-Tedarikçiler SQLite'ta `tedarikciler` tablosunda tutuluyor. Veri erişimi `app/routers/tedarikci.py` içindeki fonksiyonlarda (`kayit_ekle`, `kayitlari_listele`, `id_ile_getir` gibi) toplanmıştır, endpoint'ler bunları çağırır. Tedarikçinin ürünlerle ilişkisi henüz yok, ekip olarak sonra karar verilecek.
+Tedarikçiler SQLite'ta `tedarikciler` tablosunda tutuluyor. Veri erişimi `app/routers/tedarikci.py` içindeki fonksiyonlarda (`kayit_ekle`, `kayitlari_listele`, `id_ile_getir` gibi) toplanmıştır, endpoint'ler bunları çağırır. Tedarikçiler henüz ürünlerle ilişkilendirilmiyor.
 
 ### Chatbot
 
 `http://127.0.0.1:8000/sohbet` adresindeki sayfadan stok, müşteri, sipariş ve tedarikçiler hakkında Türkçe soru sorulabilir. Chatbot kayıtları yalnızca okur. Çalışması için proje klasöründeki `.env` dosyasında `GEMINI_API_KEY` tanımlı olmalıdır (örnek: `.env.example`). Soru ve sorgu sonuçları Google Gemini API'ye gönderilir. Ayrıntılar: [docs/chatbot.md](docs/chatbot.md).
+
+### Arayüz
+
+FastAPI ve Jinja2 ile hazırlanan arayüze `http://127.0.0.1:8000/arayuz/` adresinden ulaşılabilir.
+
+| Sayfa | Adres | Neler yapılır |
+|---|---|---|
+| Kontrol paneli | `/arayuz/` | Ürün, müşteri, sipariş ve tedarikçi KPI kartları, grafikler |
+| Ürün listesi | `/arayuz/urunler` | Anlık arama, filtreleme, stok rozetleri, silme |
+| Ürün ekleme | `/arayuz/urunler/ekle` | Aynı isim ve 1 milyar üst sınır kontrolü |
+| Ürün düzenleme | `/arayuz/urunler/{id}/duzenle` | Ürün bilgilerini güncelleme |
+| Stok hareketleri | `/arayuz/urunler/{id}/hareketler` | Canlı önizlemeli stok giriş/çıkışı ve hareket geçmişi |
+| Müşteri listesi | `/arayuz/musteriler` | Anlık arama, silme |
+| Müşteri ekleme ve düzenleme | `/arayuz/musteriler/ekle`, `/arayuz/musteriler/{id}/duzenle` | Müşteri kaydı oluşturma ve güncelleme |
+| Sipariş listesi | `/arayuz/siparisler` | Durum filtreleme, onaylama, bekletme, stok iadeli iptal |
+| Sipariş oluşturma | `/arayuz/siparisler/ekle` | Canlı tutar önizlemesi, stok kontrolü |
+| Tedarikçi listesi | `/arayuz/tedarikciler` | Listeleme, silme |
+| Tedarikçi ekleme ve düzenleme | `/arayuz/tedarikciler/ekle`, `/arayuz/tedarikciler/{id}/duzenle` | Aynı e-posta kontrolü |
+| Stok raporu | `/arayuz/rapor` | Yazdırılabilir rapor |
+
+Siparişi olan ürün veya müşteri silinmek istendiğinde uyarı gösterilir.
 
 ## Ekran görüntüleri
 
@@ -167,11 +190,6 @@ Soru yazım hatalarıyla yazıldığında da anlaşılabiliyor:
 
 ![Yazım hatalı soruya cevap](docs/ekran/chatbot-yazim-hatasi.png)
 
-### Arayüz
-
-FastAPI ve Jinja2 ile hazırlanan ERP arayüzüne `http://127.0.0.1:8000/arayuz/` adresinden ulaşılabilir.
-Ürün, müşteri, sipariş ve tedarikçi KPI kartları ile grafikli kontrol paneli (`/arayuz/`), anlık arama, filtreleme, stok rozetleri ve silme işlemi içeren ürün listesi (`/arayuz/urunler`), aynı isim ve 1 milyar üst sınır kontrollü ürün ekleme (`/arayuz/urunler/ekle`) ile ürün düzenleme (`/arayuz/urunler/{id}/duzenle`), canlı stok önizlemeli stok giriş/çıkış formu ve hareket geçmişi (`/arayuz/urunler/{id}/hareketler`), anlık arama ve silme işlemi içeren müşteri listesi (`/arayuz/musteriler`), müşteri ekleme (`/arayuz/musteriler/ekle`) ve düzenleme (`/arayuz/musteriler/{id}/duzenle`), durum filtreleme, onaylama, bekletme ve stok iadeli iptal işlemleri içeren sipariş listesi (`/arayuz/siparisler`), canlı tutar önizlemeli ve stok kontrollü sipariş oluşturma (`/arayuz/siparisler/ekle`), tedarikçi listesi ve silme işlemi (`/arayuz/tedarikciler`), aynı e-posta kontrollü tedarikçi ekleme (`/arayuz/tedarikciler/ekle`) ve düzenleme (`/arayuz/tedarikciler/{id}/duzenle`) ile yazdırılabilir stok raporu (`/arayuz/rapor`) aktiftir. Siparişi olan ürün ve müşteri silinmeye çalışıldığında uyarı gösterilir.
-
 ## Nasıl çalıştırılır
 
 Windows PowerShell için:
@@ -182,8 +200,11 @@ cd mini-erp
 python -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
+Copy-Item .env.example .env
 python -m uvicorn app.main:app --reload
 ```
+
+Chatbot için `.env` dosyasındaki `GEMINI_API_KEY` alanına kendi anahtarınızı yazın.
 
 Endpoint'ler `http://127.0.0.1:8000/docs` adresinden denenebilir.
 
@@ -195,5 +216,7 @@ Endpoint'ler `http://127.0.0.1:8000/docs` adresinden denenebilir.
 - Bir siparişte birden fazla ürün seçilebilmesi
 - Tablolar arasında veritabanı düzeyinde yabancı anahtar kısıtları
 - Chatbot'un önceki soruları hatırlayarak sohbeti sürdürebilmesi
+
+## Katkı
 
 Çalışma kurallarımız (branch isimleri, commit mesajları) için [CONTRIBUTING.md](CONTRIBUTING.md) dosyasına bakabilirsiniz.
