@@ -58,7 +58,7 @@ Yapay zekanın önerdiği kodlar çalıştırılıp testlerle doğrulandı, anla
 
 Ayrıntılar için [test stratejisi](docs/test-strategy.md).
 
-**SonarQube Cloud** taraması her PR'da ve `main` dalında otomatik çalışır. `main` dalındaki `b43b739` analiz sonuçları (24 Aralık 2026):
+**SonarQube Cloud** taraması her PR'da ve `main` dalında otomatik çalışır. `main` dalındaki `686d964` analiz sonuçları (26 Aralık 2026):
 
 | Ölçüt | Sonuç |
 |---|---|
@@ -67,8 +67,10 @@ Ayrıntılar için [test stratejisi](docs/test-strategy.md).
 | Güvenilirlik | A (0 açık bulgu) |
 | Bakım yapılabilirlik | A (0 açık bulgu) |
 | Güvenlik | 0 açık bulgu; Chart.js bütünlük kontrolü mevcut |
-| Yeni koddaki tekrar | %2,22 (Quality Gate sınırı: en fazla %3) |
-| Toplam kod tekrarı | %10,5 (önceki ölçüm: %25,7) |
+| Yeni koddaki tekrar | %1,66 (Quality Gate sınırı: en fazla %3) |
+| Toplam kod tekrarı | %7,5 (ilk ölçüm: %25,7) |
+
+Ayrıca yerel SonarQube Community Build üzerinde daha geniş kural setiyle (**Sonar way comprehensive**) tarama yapıldı ve çıkan sorunlar giderildi. Son taramada açık sorun sayısı 0.
 
 Testleri çalıştırmak için (sanal ortam açıkken):
 
@@ -211,7 +213,7 @@ Endpoint'ler `http://127.0.0.1:8000/docs` adresinden denenebilir.
 ## Geliştirme ve gelecek önerileri
 
 - Kullanıcı girişi ve yetkilendirme eklenmesi
-- Toplam kod tekrarını azaltmaya devam etmek (%10,5)
+- Toplam kod tekrarını azaltmaya devam etmek (%7,5)
 - Tedarikçilerin ürünlerle ilişkilendirilmesi ve satın alma siparişleri
 - Bir siparişte birden fazla ürün seçilebilmesi
 - Tablolar arasında veritabanı düzeyinde yabancı anahtar kısıtları
