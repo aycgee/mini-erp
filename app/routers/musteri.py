@@ -2,6 +2,7 @@ from fastapi import APIRouter, HTTPException
 
 from app import database, kisi_kayitlari
 from app.models.musteri import Musteri, MusteriOlustur
+from app.routers.yanitlar import BULUNAMADI, CAKISMA
 
 router = APIRouter(prefix="/musteriler", tags=["Müşteriler"])
 
@@ -56,7 +57,7 @@ def sifirla():
 # --- Endpoint'ler ---
 
 
-@router.post("/", response_model=Musteri, status_code=201)
+@router.post("/", response_model=Musteri, status_code=201, responses={409: CAKISMA})
 def musteri_ekle(yeni: MusteriOlustur):
     if eposta_ile_getir(yeni.eposta) is not None:
         raise HTTPException(status_code=409, detail=EPOSTA_ZATEN_KAYITLI)
@@ -68,7 +69,7 @@ def musterileri_listele():
     return kayitlari_listele()
 
 
-@router.get("/{musteri_id}", response_model=Musteri)
+@router.get("/{musteri_id}", response_model=Musteri, responses={404: BULUNAMADI})
 def musteri_getir(musteri_id: int):
     musteri = id_ile_getir(musteri_id)
     if musteri is None:
@@ -76,7 +77,7 @@ def musteri_getir(musteri_id: int):
     return musteri
 
 
-@router.put("/{musteri_id}", response_model=Musteri)
+@router.put("/{musteri_id}", response_model=Musteri, responses={404: BULUNAMADI, 409: CAKISMA})
 def musteri_guncelle(musteri_id: int, yeni: MusteriOlustur):
     if id_ile_getir(musteri_id) is None:
         raise HTTPException(status_code=404, detail=MUSTERI_BULUNAMADI)
@@ -86,7 +87,7 @@ def musteri_guncelle(musteri_id: int, yeni: MusteriOlustur):
     return kayit_guncelle(musteri_id, yeni)
 
 
-@router.delete("/{musteri_id}", status_code=204)
+@router.delete("/{musteri_id}", status_code=204, responses={404: BULUNAMADI, 409: CAKISMA})
 def musteri_sil(musteri_id: int):
     if id_ile_getir(musteri_id) is None:
         raise HTTPException(status_code=404, detail=MUSTERI_BULUNAMADI)

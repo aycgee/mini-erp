@@ -1,3 +1,5 @@
+from typing import Annotated
+
 from fastapi import APIRouter, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
@@ -39,6 +41,9 @@ SIPARIS_EKLE_HTML = "siparis_ekle.html"
 URUN_LISTESI_BASLIK = "Ürün Listesi"
 MUSTERI_LISTESI_BASLIK = "Müşteri Listesi"
 TEDARIKCI_LISTESI_BASLIK = "Tedarikçi Listesi"
+URUN_EKLE_BASLIK = "Yeni Ürün Ekle"
+MUSTERI_EKLE_BASLIK = "Yeni Müşteri Ekle"
+TEDARIKCI_EKLE_BASLIK = "Yeni Tedarikçi Ekle"
 URUN_DUZENLE_BASLIK = "Ürünü Düzenle"
 MUSTERI_DUZENLE_BASLIK = "Müşteriyi Düzenle"
 TEDARIKCI_DUZENLE_BASLIK = "Tedarikçiyi Düzenle"
@@ -305,7 +310,7 @@ def urun_ekle_formu(request: Request):
         request=request,
         name=URUN_EKLE_HTML,
         context={
-            "baslik": "Yeni Ürün Ekle",
+            "baslik": URUN_EKLE_BASLIK,
             "aktif_sayfa": "urunler",
             "hata": None,
             "form_veri": None,
@@ -317,9 +322,9 @@ def urun_ekle_formu(request: Request):
 @router.post("/urunler/ekle", response_class=HTMLResponse)
 def urun_ekle_kaydet(
     request: Request,
-    ad: str = Form(...),
-    fiyat: float = Form(...),
-    stok_adedi: int = Form(...),
+    ad: Annotated[str, Form()],
+    fiyat: Annotated[float, Form()],
+    stok_adedi: Annotated[int, Form()],
 ):
     form_veri = {"ad": ad, "fiyat": fiyat, "stok_adedi": stok_adedi}
     try:
@@ -330,7 +335,7 @@ def urun_ekle_kaydet(
             name=URUN_EKLE_HTML,
             status_code=400,
             context={
-                "baslik": "Yeni Ürün Ekle",
+                "baslik": URUN_EKLE_BASLIK,
                 "aktif_sayfa": "urunler",
                 "hata": (
                     f"Ürün adı boş olamaz, fiyat 0'dan büyük, stok 0 veya üzeri "
@@ -348,7 +353,7 @@ def urun_ekle_kaydet(
                 name=URUN_EKLE_HTML,
                 status_code=409,
                 context={
-                    "baslik": "Yeni Ürün Ekle",
+                    "baslik": URUN_EKLE_BASLIK,
                     "aktif_sayfa": "urunler",
                     "hata": "Bu isimde bir ürün zaten var",
                     "form_veri": form_veri,
@@ -391,9 +396,9 @@ def urun_duzenle_formu(request: Request, urun_id: int):
 def urun_duzenle_kaydet(
     request: Request,
     urun_id: int,
-    ad: str = Form(...),
-    fiyat: float = Form(...),
-    stok_adedi: int = Form(...),
+    ad: Annotated[str, Form()],
+    fiyat: Annotated[float, Form()],
+    stok_adedi: Annotated[int, Form()],
 ):
     try:
         secili_urun = urunler.urun_getir(urun_id)
@@ -469,8 +474,8 @@ def urun_hareketleri_sayfasi(
 def urun_stok_islem(
     request: Request,
     urun_id: int,
-    islem: str = Form(...),
-    miktar: int = Form(...),
+    islem: Annotated[str, Form()],
+    miktar: Annotated[int, Form()],
 ):
     try:
         secili_urun = urunler.urun_getir(urun_id)
@@ -562,7 +567,7 @@ def musteri_ekle_formu(request: Request):
         request=request,
         name=MUSTERI_EKLE_HTML,
         context={
-            "baslik": "Yeni Müşteri Ekle",
+            "baslik": MUSTERI_EKLE_BASLIK,
             "aktif_sayfa": "musteriler",
             "hata": None,
             "form_veri": None,
@@ -573,10 +578,10 @@ def musteri_ekle_formu(request: Request):
 @router.post("/musteriler/ekle", response_class=HTMLResponse)
 def musteri_ekle_kaydet(
     request: Request,
-    ad: str = Form(...),
-    telefon: str = Form(...),
-    eposta: str = Form(...),
-    adres: str = Form(""),
+    ad: Annotated[str, Form()],
+    telefon: Annotated[str, Form()],
+    eposta: Annotated[str, Form()],
+    adres: Annotated[str, Form()] = "",
 ):
     form_veri = {"ad": ad, "telefon": telefon, "eposta": eposta, "adres": adres}
     try:
@@ -590,7 +595,7 @@ def musteri_ekle_kaydet(
             name=MUSTERI_EKLE_HTML,
             status_code=400,
             context={
-                "baslik": "Yeni Müşteri Ekle",
+                "baslik": MUSTERI_EKLE_BASLIK,
                 "aktif_sayfa": "musteriler",
                 "hata": "Lütfen bilgileri kontrol edin (telefon 10-11 haneli rakam ve e-posta geçerli olmalıdır).",
                 "form_veri": form_veri,
@@ -602,7 +607,7 @@ def musteri_ekle_kaydet(
             name=MUSTERI_EKLE_HTML,
             status_code=exc.status_code,
             context={
-                "baslik": "Yeni Müşteri Ekle",
+                "baslik": MUSTERI_EKLE_BASLIK,
                 "aktif_sayfa": "musteriler",
                 "hata": exc.detail,
                 "form_veri": form_veri,
@@ -637,10 +642,10 @@ def musteri_duzenle_formu(request: Request, musteri_id: int):
 def musteri_duzenle_kaydet(
     request: Request,
     musteri_id: int,
-    ad: str = Form(...),
-    telefon: str = Form(...),
-    eposta: str = Form(...),
-    adres: str = Form(""),
+    ad: Annotated[str, Form()],
+    telefon: Annotated[str, Form()],
+    eposta: Annotated[str, Form()],
+    adres: Annotated[str, Form()] = "",
 ):
     mevcut = musteri.id_ile_getir(musteri_id)
     if mevcut is None:
@@ -723,9 +728,9 @@ def siparis_ekle_formu(request: Request):
 @router.post("/siparisler/ekle", response_class=HTMLResponse)
 def siparis_ekle_kaydet(
     request: Request,
-    musteri_id: int = Form(...),
-    urun_id: int = Form(...),
-    adet: int = Form(...),
+    musteri_id: Annotated[int, Form()],
+    urun_id: Annotated[int, Form()],
+    adet: Annotated[int, Form()],
 ):
     form_veri = {"musteri_id": musteri_id, "urun_id": urun_id, "adet": adet}
     try:
@@ -758,7 +763,7 @@ def siparis_ekle_kaydet(
 def siparis_durum_guncelle_islem(
     request: Request,
     siparis_id: int,
-    durum: str = Form(...),
+    durum: Annotated[str, Form()],
 ):
     try:
         guncelleme = SiparisDurumGuncelle(durum=durum)
@@ -823,7 +828,7 @@ def tedarikci_ekle_formu(request: Request):
         request=request,
         name=TEDARIKCI_EKLE_HTML,
         context={
-            "baslik": "Yeni Tedarikçi Ekle",
+            "baslik": TEDARIKCI_EKLE_BASLIK,
             "aktif_sayfa": "tedarikciler",
             "hata": None,
             "form_veri": None,
@@ -834,10 +839,10 @@ def tedarikci_ekle_formu(request: Request):
 @router.post("/tedarikciler/ekle", response_class=HTMLResponse)
 def tedarikci_ekle_kaydet(
     request: Request,
-    ad: str = Form(...),
-    telefon: str = Form(...),
-    eposta: str = Form(...),
-    adres: str = Form(""),
+    ad: Annotated[str, Form()],
+    telefon: Annotated[str, Form()],
+    eposta: Annotated[str, Form()],
+    adres: Annotated[str, Form()] = "",
 ):
     form_veri = {"ad": ad, "telefon": telefon, "eposta": eposta, "adres": adres}
     try:
@@ -851,7 +856,7 @@ def tedarikci_ekle_kaydet(
             name=TEDARIKCI_EKLE_HTML,
             status_code=400,
             context={
-                "baslik": "Yeni Tedarikçi Ekle",
+                "baslik": TEDARIKCI_EKLE_BASLIK,
                 "aktif_sayfa": "tedarikciler",
                 "hata": (
                     "Lütfen bilgileri kontrol edin "
@@ -866,7 +871,7 @@ def tedarikci_ekle_kaydet(
             name=TEDARIKCI_EKLE_HTML,
             status_code=exc.status_code,
             context={
-                "baslik": "Yeni Tedarikçi Ekle",
+                "baslik": TEDARIKCI_EKLE_BASLIK,
                 "aktif_sayfa": "tedarikciler",
                 "hata": exc.detail,
                 "form_veri": form_veri,
@@ -901,10 +906,10 @@ def tedarikci_duzenle_formu(request: Request, tedarikci_id: int):
 def tedarikci_duzenle_kaydet(
     request: Request,
     tedarikci_id: int,
-    ad: str = Form(...),
-    telefon: str = Form(...),
-    eposta: str = Form(...),
-    adres: str = Form(""),
+    ad: Annotated[str, Form()],
+    telefon: Annotated[str, Form()],
+    eposta: Annotated[str, Form()],
+    adres: Annotated[str, Form()] = "",
 ):
     mevcut = tedarikci.id_ile_getir(tedarikci_id)
     if mevcut is None:

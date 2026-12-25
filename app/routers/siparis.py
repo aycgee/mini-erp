@@ -6,6 +6,7 @@ from app import database
 from app.models.siparis import Siparis, SiparisDurumGuncelle, SiparisDurumu, SiparisOlustur
 from app.routers import musteri
 from app.routers.urunler import stok_dus
+from app.routers.yanitlar import BULUNAMADI, GECERSIZ_ISTEK
 
 router = APIRouter(prefix="/siparisler", tags=["Siparişler"])
 
@@ -86,7 +87,7 @@ def _bul_veya_404(siparis: Siparis | None) -> Siparis:
 # --- Endpoint'ler ---
 
 
-@router.post("/", response_model=Siparis, status_code=201)
+@router.post("/", response_model=Siparis, status_code=201, responses={400: GECERSIZ_ISTEK, 404: BULUNAMADI})
 def siparis_olustur(yeni: SiparisOlustur):
     return kayit_ekle(yeni)
 
@@ -96,16 +97,16 @@ def siparisleri_listele():
     return kayitlari_listele()
 
 
-@router.get("/{siparis_id}", response_model=Siparis)
+@router.get("/{siparis_id}", response_model=Siparis, responses={404: BULUNAMADI})
 def siparis_getir(siparis_id: int):
     return _bul_veya_404(id_ile_getir(siparis_id))
 
 
-@router.put("/{siparis_id}", response_model=Siparis)
+@router.put("/{siparis_id}", response_model=Siparis, responses={400: GECERSIZ_ISTEK, 404: BULUNAMADI})
 def siparis_durum_guncelle(siparis_id: int, guncelleme: SiparisDurumGuncelle):
     return _bul_veya_404(durumu_degistir(siparis_id, guncelleme.durum))
 
 
-@router.delete("/{siparis_id}", response_model=Siparis)
+@router.delete("/{siparis_id}", response_model=Siparis, responses={400: GECERSIZ_ISTEK, 404: BULUNAMADI})
 def siparis_iptal_et(siparis_id: int):
     return _bul_veya_404(durumu_degistir(siparis_id, "iptal"))

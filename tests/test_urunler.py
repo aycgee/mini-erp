@@ -82,8 +82,8 @@ def test_stok_dus():
 
 def test_yetersiz_stok_reddedilir():
     client.post("/urunler/", json={"ad": "Kalem", "fiyat": 5, "stok_adedi": 10})
-    with pytest.raises(HTTPException):
-        with database.baglanti() as conn:
+    with database.baglanti() as conn:
+        with pytest.raises(HTTPException):
             stok_dus(conn, 1, 11)
     assert client.get("/urunler/1").json()["stok_adedi"] == 10
 

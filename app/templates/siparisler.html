@@ -82,6 +82,8 @@
         white-space: nowrap;
     }
     .filtre-grup {
+        margin: 0;
+        min-width: 0;
         display: flex;
         gap: 6px;
         flex-wrap: wrap;
@@ -127,7 +129,7 @@
         font-variant-numeric: tabular-nums;
     }
     .filtre-btn.aktif .filtre-sayi {
-        background: rgba(255, 255, 255, 0.18);
+        background: #334155;
         color: #ffffff;
     }
     .tablo-kapsayici {
@@ -241,12 +243,12 @@
             </div>
             <span class="sonuc-sayisi" id="siparisSonucSayisi" aria-live="polite">{{ siparisler|length }} kayıt gösteriliyor</span>
         </div>
-        <div class="filtre-grup" role="group" aria-label="Sipariş durum filtreleri">
+        <fieldset class="filtre-grup" aria-label="Sipariş durum filtreleri">
             <button type="button" class="filtre-btn aktif" data-durum="tumu" aria-pressed="true">Tümü <span class="filtre-sayi">{{ siparisler|length }}</span></button>
             <button type="button" class="filtre-btn" data-durum="beklemede" aria-pressed="false">Beklemede <span class="filtre-sayi">{{ sayac.beklemede }}</span></button>
             <button type="button" class="filtre-btn" data-durum="onaylandı" aria-pressed="false">Onaylandı <span class="filtre-sayi">{{ sayac.onaylandi }}</span></button>
             <button type="button" class="filtre-btn" data-durum="iptal" aria-pressed="false">İptal <span class="filtre-sayi">{{ sayac.iptal }}</span></button>
-        </div>
+        </fieldset>
     </div>
 
     <div class="tablo-kapsayici">
@@ -357,8 +359,8 @@
         let gorunen = 0;
 
         for (const satir of satirlar) {
-            const metin = (satir.getAttribute("data-arama") || "").toLocaleLowerCase("tr-TR");
-            const durum = satir.getAttribute("data-durum");
+            const metin = (satir.dataset.arama || "").toLocaleLowerCase("tr-TR");
+            const durum = satir.dataset.durum;
             const uygun = metin.includes(aranan) && (seciliDurum === "tumu" || durum === seciliDurum);
             satir.hidden = !uygun;
             if (uygun) {
@@ -381,7 +383,7 @@
     for (const btn of filtreBtnler) {
         btn.addEventListener("click", () => {
             aktifBtnGuncelle(btn);
-            seciliDurum = btn.getAttribute("data-durum") || "tumu";
+            seciliDurum = btn.dataset.durum || "tumu";
             tabloyuFiltrele();
         });
     }
@@ -401,7 +403,7 @@
 
     for (const form of iptalFormlari) {
         form.addEventListener("submit", (event) => {
-            const siparisNo = form.getAttribute("data-id") || "bu siparişi";
+            const siparisNo = form.dataset.id || "bu siparişi";
             if (!globalThis.confirm(siparisNo + " numaralı siparişi iptal edip stoğu geri eklemek istediğinize emin misiniz?")) {
                 event.preventDefault();
             }
