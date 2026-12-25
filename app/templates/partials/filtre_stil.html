@@ -1,0 +1,53 @@
+<style>
+    .filtre-grup {
+        margin: 0;
+        min-width: 0;
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        padding: 4px;
+        border-radius: 12px;
+        background: var(--bg-subtle);
+        border: 1px solid var(--border-color);
+    }
+    .filtre-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 12px;
+        border-radius: 8px;
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--text-secondary);
+        font-family: inherit;
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .filtre-btn:hover {
+        color: var(--text-main);
+        background: rgba(15, 23, 42, 0.05);
+    }
+    .filtre-btn:focus-visible {
+        outline: 2px solid var(--primary);
+        outline-offset: 2px;
+    }
+    .filtre-btn.aktif {
+        background: var(--bg-sidebar);
+        color: #ffffff;
+        box-shadow: var(--shadow-xs);
+    }
+    .filtre-sayi {
+        padding: 1px 6px;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.08);
+        font-size: 11px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+    }
+    .filtre-btn.aktif .filtre-sayi {
+        background: #334155;
+        color: #ffffff;
+    }
+</style>
