@@ -100,7 +100,8 @@ def _arac_calistir(ad: str, parametreler: dict):
         if a["ad"] == ad:
             try:
                 return a["fonksiyon"](**parametreler)
-            except Exception as hata:  # noqa: BLE001 - hata modele bildirilir, uygulama çökmez
+            # Hata modele bildirilir, uygulama çökmez
+            except Exception as hata:  # noqa: BLE001
                 return {"hata": f"Sorgu çalışmadı: {hata}"}
     return {"hata": f"'{ad}' adında bir sorgu yok"}
 

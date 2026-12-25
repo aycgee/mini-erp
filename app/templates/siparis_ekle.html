@@ -54,8 +54,6 @@
         font-size: 12.5px;
         font-weight: 600;
     }
-    @media (max-width: 860px) {
-    }
 </style>
 {% endblock %}
 
@@ -215,10 +213,10 @@
             return;
         }
         const secili = urunSelect.options[urunSelect.selectedIndex];
-        const fiyatAttr = secili ? secili.getAttribute("data-fiyat") : null;
-        const stokAttr = secili ? secili.getAttribute("data-stok") : null;
+        const fiyatAttr = secili?.dataset.fiyat;
+        const stokAttr = secili?.dataset.stok;
 
-        if (fiyatAttr === null || stokAttr === null) {
+        if (fiyatAttr === undefined || stokAttr === undefined) {
             ozetBirimFiyat.textContent = "-";
             ozetMevcutStok.textContent = "-";
             ozetToplamTutar.textContent = "-";
@@ -233,7 +231,7 @@
         ozetBirimFiyat.textContent = paraFormatla(fiyat);
         ozetMevcutStok.textContent = String(stok);
         ozetToplamTutar.textContent = adet > 0 ? paraFormatla(fiyat * adet) : "-";
-        stokUyariMetin.hidden = !(adet > stok);
+        stokUyariMetin.hidden = adet <= stok;
     };
 
     if (urunSelect) {

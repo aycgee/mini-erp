@@ -9,6 +9,7 @@
         gap: 10px;
     }
     .cevap-alani {
+        display: block;
         margin-top: 18px;
         padding: 16px;
         min-height: 110px;
@@ -48,7 +49,7 @@
             <button type="submit" id="gonder" class="btn-birincil">Gönder</button>
         </div>
     </form>
-    <div id="cevap" class="cevap-alani bekliyor" role="status" aria-live="polite">Cevap burada görünecek.</div>
+    <output id="cevap" class="cevap-alani bekliyor" aria-live="polite">Cevap burada görünecek.</output>
 </div>
 </div>
 {% endblock %}
@@ -88,8 +89,8 @@
             if (!yanit.ok) throw new Error(`Sunucu hatası: ${yanit.status}`);
             const veri = await yanit.json();
             cevapGoster(veri.cevap);
-        } catch (hata) {
-            console.error(hata);
+        } catch (error_) {
+            console.error(error_);
             cevapGoster("Bir hata oluştu, lütfen daha sonra tekrar deneyin.", "hata");
         } finally {
             gonderDugmesi.disabled = false;

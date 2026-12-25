@@ -1,0 +1,61 @@
+<script>
+    // Ürün ve sipariş listelerindeki arama ve durum filtresi
+    function filtreKur({ aramaInput, filtreBtnler, satirlar, sonucSayisi, bosFiltre, filtreSifirla }) {
+        let seciliDurum = "tumu";
+
+        const aktifBtnGuncelle = (seciliBtn) => {
+            for (const btn of filtreBtnler) {
+                const aktifMi = btn === seciliBtn;
+                btn.classList.toggle("aktif", aktifMi);
+                btn.setAttribute("aria-pressed", String(aktifMi));
+            }
+        };
+
+        const tabloyuFiltrele = () => {
+            const aranan = (aramaInput ? aramaInput.value : "").toLocaleLowerCase("tr-TR").trim();
+            let gorunen = 0;
+
+            for (const satir of satirlar) {
+                const metin = (satir.dataset.arama || "").toLocaleLowerCase("tr-TR");
+                const durum = satir.dataset.durum;
+                const uygun = metin.includes(aranan) && (seciliDurum === "tumu" || durum === seciliDurum);
+                satir.hidden = !uygun;
+                if (uygun) {
+                    gorunen += 1;
+                }
+            }
+
+            if (sonucSayisi) {
+                sonucSayisi.textContent = gorunen + " kayıt gösteriliyor";
+            }
+            if (bosFiltre) {
+                bosFiltre.hidden = gorunen > 0;
+            }
+        };
+
+        if (aramaInput) {
+            aramaInput.addEventListener("input", tabloyuFiltrele);
+        }
+
+        for (const btn of filtreBtnler) {
+            btn.addEventListener("click", () => {
+                aktifBtnGuncelle(btn);
+                seciliDurum = btn.dataset.durum || "tumu";
+                tabloyuFiltrele();
+            });
+        }
+
+        if (filtreSifirla) {
+            filtreSifirla.addEventListener("click", () => {
+                if (aramaInput) {
+                    aramaInput.value = "";
+                }
+                seciliDurum = "tumu";
+                if (filtreBtnler.length > 0) {
+                    aktifBtnGuncelle(filtreBtnler[0]);
+                }
+                tabloyuFiltrele();
+            });
+        }
+    }
+</script>

@@ -41,7 +41,7 @@
         gap: 7px;
         padding: 4px 11px;
         border-radius: 999px;
-        background: rgba(255, 255, 255, 0.09);
+        background: #24344f;
         border: 1px solid rgba(255, 255, 255, 0.16);
         font-size: 11.5px;
         font-weight: 600;
@@ -76,11 +76,15 @@
         font-weight: 600;
         text-decoration: none;
         white-space: nowrap;
-        background: rgba(255, 255, 255, 0.09);
+        background: #24344f;
         color: #f8fafc;
         border: 1px solid rgba(255, 255, 255, 0.2);
         backdrop-filter: blur(8px);
-        transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        .btn-cam {
+            transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+        }
     }
     .btn-cam:hover {
         background: rgba(255, 255, 255, 0.17);
@@ -106,7 +110,11 @@
         display: flex;
         flex-direction: column;
         justify-content: space-between;
-        transition: box-shadow 0.18s ease, transform 0.18s ease, border-color 0.18s ease;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        .kpi-kart {
+            transition: box-shadow 0.18s ease, transform 0.18s ease, border-color 0.18s ease;
+        }
     }
     .kpi-kart:hover {
         box-shadow: var(--shadow-card-hover);
@@ -311,7 +319,11 @@
         background: var(--bg-card);
         text-decoration: none;
         color: var(--text-main);
-        transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        .modul-oge {
+            transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+        }
     }
     .modul-oge:hover {
         border-color: var(--info-border);

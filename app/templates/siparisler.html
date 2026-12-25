@@ -2,6 +2,7 @@
 
 {% block ekstra_stil %}
 {% include "partials/form_stil.html" %}
+{% include "partials/filtre_stil.html" %}
 
 <style>
     .ozet-serit {
@@ -80,55 +81,6 @@
         font-weight: 600;
         color: var(--text-muted);
         white-space: nowrap;
-    }
-    .filtre-grup {
-        display: flex;
-        gap: 6px;
-        flex-wrap: wrap;
-        padding: 4px;
-        border-radius: 12px;
-        background: var(--bg-subtle);
-        border: 1px solid var(--border-color);
-    }
-    .filtre-btn {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        padding: 7px 12px;
-        border-radius: 8px;
-        border: 1px solid transparent;
-        background: transparent;
-        color: var(--text-secondary);
-        font-family: inherit;
-        font-size: 12.5px;
-        font-weight: 600;
-        cursor: pointer;
-        transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
-    }
-    .filtre-btn:hover {
-        color: var(--text-main);
-        background: rgba(15, 23, 42, 0.05);
-    }
-    .filtre-btn:focus-visible {
-        outline: 2px solid var(--primary);
-        outline-offset: 2px;
-    }
-    .filtre-btn.aktif {
-        background: var(--bg-sidebar);
-        color: #ffffff;
-        box-shadow: var(--shadow-xs);
-    }
-    .filtre-sayi {
-        padding: 1px 6px;
-        border-radius: 999px;
-        background: rgba(15, 23, 42, 0.08);
-        font-size: 11px;
-        font-weight: 700;
-        font-variant-numeric: tabular-nums;
-    }
-    .filtre-btn.aktif .filtre-sayi {
-        background: rgba(255, 255, 255, 0.18);
-        color: #ffffff;
     }
     .tablo-kapsayici {
         overflow-x: auto;
@@ -241,12 +193,12 @@
             </div>
             <span class="sonuc-sayisi" id="siparisSonucSayisi" aria-live="polite">{{ siparisler|length }} kayıt gösteriliyor</span>
         </div>
-        <div class="filtre-grup" role="group" aria-label="Sipariş durum filtreleri">
+        <fieldset class="filtre-grup" aria-label="Sipariş durum filtreleri">
             <button type="button" class="filtre-btn aktif" data-durum="tumu" aria-pressed="true">Tümü <span class="filtre-sayi">{{ siparisler|length }}</span></button>
             <button type="button" class="filtre-btn" data-durum="beklemede" aria-pressed="false">Beklemede <span class="filtre-sayi">{{ sayac.beklemede }}</span></button>
             <button type="button" class="filtre-btn" data-durum="onaylandı" aria-pressed="false">Onaylandı <span class="filtre-sayi">{{ sayac.onaylandi }}</span></button>
             <button type="button" class="filtre-btn" data-durum="iptal" aria-pressed="false">İptal <span class="filtre-sayi">{{ sayac.iptal }}</span></button>
-        </div>
+        </fieldset>
     </div>
 
     <div class="tablo-kapsayici">
@@ -334,6 +286,7 @@
 {% endblock %}
 
 {% block ekstra_script %}
+{% include "partials/filtre_betik.html" %}
 <script>
     const aramaInput = document.getElementById("siparisArama");
     const filtreBtnler = document.querySelectorAll(".filtre-btn");
@@ -342,66 +295,11 @@
     const bosFiltre = document.getElementById("siparisBosFiltre");
     const filtreSifirla = document.getElementById("siparisFiltreSifirla");
     const iptalFormlari = document.querySelectorAll(".iptal-formu");
-    let seciliDurum = "tumu";
-
-    const aktifBtnGuncelle = (seciliBtn) => {
-        for (const btn of filtreBtnler) {
-            const aktifMi = btn === seciliBtn;
-            btn.classList.toggle("aktif", aktifMi);
-            btn.setAttribute("aria-pressed", String(aktifMi));
-        }
-    };
-
-    const tabloyuFiltrele = () => {
-        const aranan = (aramaInput ? aramaInput.value : "").toLocaleLowerCase("tr-TR").trim();
-        let gorunen = 0;
-
-        for (const satir of satirlar) {
-            const metin = (satir.getAttribute("data-arama") || "").toLocaleLowerCase("tr-TR");
-            const durum = satir.getAttribute("data-durum");
-            const uygun = metin.includes(aranan) && (seciliDurum === "tumu" || durum === seciliDurum);
-            satir.hidden = !uygun;
-            if (uygun) {
-                gorunen += 1;
-            }
-        }
-
-        if (sonucSayisi) {
-            sonucSayisi.textContent = gorunen + " kayıt gösteriliyor";
-        }
-        if (bosFiltre) {
-            bosFiltre.hidden = gorunen > 0;
-        }
-    };
-
-    if (aramaInput) {
-        aramaInput.addEventListener("input", tabloyuFiltrele);
-    }
-
-    for (const btn of filtreBtnler) {
-        btn.addEventListener("click", () => {
-            aktifBtnGuncelle(btn);
-            seciliDurum = btn.getAttribute("data-durum") || "tumu";
-            tabloyuFiltrele();
-        });
-    }
-
-    if (filtreSifirla) {
-        filtreSifirla.addEventListener("click", () => {
-            if (aramaInput) {
-                aramaInput.value = "";
-            }
-            seciliDurum = "tumu";
-            if (filtreBtnler.length > 0) {
-                aktifBtnGuncelle(filtreBtnler[0]);
-            }
-            tabloyuFiltrele();
-        });
-    }
+    filtreKur({ aramaInput, filtreBtnler, satirlar, sonucSayisi, bosFiltre, filtreSifirla });
 
     for (const form of iptalFormlari) {
         form.addEventListener("submit", (event) => {
-            const siparisNo = form.getAttribute("data-id") || "bu siparişi";
+            const siparisNo = form.dataset.id || "bu siparişi";
             if (!globalThis.confirm(siparisNo + " numaralı siparişi iptal edip stoğu geri eklemek istediğinize emin misiniz?")) {
                 event.preventDefault();
             }

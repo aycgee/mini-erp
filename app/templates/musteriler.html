@@ -238,7 +238,7 @@
         let gorunen = 0;
 
         for (const satir of musteriSatirlar) {
-            const metin = (satir.getAttribute("data-arama") || "").toLocaleLowerCase("tr-TR");
+            const metin = (satir.dataset.arama || "").toLocaleLowerCase("tr-TR");
             const uygun = metin.includes(aranan);
             satir.hidden = !uygun;
             if (uygun) {
@@ -269,7 +269,7 @@
 
     for (const form of silFormlari) {
         form.addEventListener("submit", (event) => {
-            const ad = form.getAttribute("data-ad") || "bu müşteriyi";
+            const ad = form.dataset.ad || "bu müşteriyi";
             if (!globalThis.confirm(ad + " kaydını silmek istediğinize emin misiniz?")) {
                 event.preventDefault();
             }

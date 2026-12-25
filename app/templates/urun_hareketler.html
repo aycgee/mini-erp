@@ -301,7 +301,7 @@
     const ozetYeniStok = document.getElementById("ozetYeniStok");
     const stokYetersizUyari = document.getElementById("stokYetersizUyari");
 
-    const mevcutStok = onizlemeKutu ? Number(onizlemeKutu.getAttribute("data-mevcut-stok") || 0) : 0;
+    const mevcutStok = onizlemeKutu ? Number(onizlemeKutu.dataset.mevcutStok || 0) : 0;
 
     const stokOnizle = () => {
         if (!islemSelect || !miktarInput || !ozetYeniStok || !stokYetersizUyari) {
